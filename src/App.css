@@ -1014,7 +1014,150 @@ html[data-theme="dark"] .theme-toggle {
   font-size: 13px;
   margin: 0 0 15px;
 }
+.child-dashboard {
+  min-height: 100vh;
+  background: #FDF5F5;
+  color: #542638;
+  font-family: inherit;
+}
 
+.child-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 6%;
+  background: #F8DCE8;
+  border-bottom: 1px solid #D99BAA;
+}
+
+.child-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.child-header p {
+  margin: 0;
+  font-weight: 500;
+}
+
+.child-main {
+  padding: 40px 6%;
+}
+
+.child-welcome {
+  padding: 35px;
+  border-radius: 20px;
+  background: #F8DCE8;
+}
+
+.child-welcome h1 {
+  margin: 10px 0;
+  font-size: 2rem;
+}
+
+.child-welcome p {
+  line-height: 1.6;
+}
+
+.child-sidebar {
+  width: 260px;
+  min-height: 100vh;
+  padding: 28px 20px;
+  background-color: #E3F2FD;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+.sidebar-top {
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 45px;
+}
+
+.sidebar-brand img {
+  width: 55px;
+  height: 55px;
+  object-fit: contain;
+}
+
+.sidebar-brand span {
+  font-size: 19px;
+  font-weight: 800;
+  color: #315477;
+}
+
+.child-sidebar nav ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.child-sidebar nav li {
+  margin-bottom: 12px;
+}
+
+.child-sidebar nav a {
+  display: flex;
+  align-items: center;
+  padding: 13px 16px;
+  border-radius: 14px;
+  text-decoration: none;
+  color: #456783;
+  font-size: 15px;
+  font-weight: 600;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.child-sidebar nav a:hover {
+  background-color: #BBDEFB;
+  color: #174B78;
+}
+
+.child-sidebar nav a.active {
+  background-color: #BBDEFB;
+  color: #174B78;
+  font-weight: 800;
+}
+
+.sidebar-bottom {
+  border-top: 1px solid #C5DDF0;
+  padding-top: 20px;
+}
+
+.sidebar-bottom p {
+  color: #315477;
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 14px;
+}
+
+.sidebar-bottom button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  background-color: #BBDEFB;
+  color: #315477;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.sidebar-bottom button:hover {
+  background-color: #A5CDEB;
+}
+html {
+  scroll-behavior: smooth;
+}
 
 
 
