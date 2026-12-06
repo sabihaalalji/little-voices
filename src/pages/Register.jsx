@@ -1,6 +1,9 @@
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { auth, db } from "../firebase";
 
 function Register() {
   const [name, setName] = useState("");
@@ -11,17 +14,61 @@ function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+
+    setError("");
+    setSuccess("");
 
     if (password !== confirmPassword) {
       setError("Your passwords do not match.");
       return;
     }
 
-    setError("");
-    console.log("Registration form submitted");
+    try {
+      setLoading(true);
+
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+      const user = userCredential.user;
+
+      await updateProfile(user, {
+        displayName: name.trim()
+      });
+
+      await setDoc(doc(db, "users", user.uid), {
+        uid: user.uid,
+        name: name.trim(),
+        email: email.trim(),
+        role: role,
+        accountStatus: role === "therapist" ? "pending" : "active",
+        createdAt: serverTimestamp()
+      });
+
+      setSuccess("Your account has been created successfully!");
+      
+    } catch (error) {
+      console.error("Registration error:", error);
+
+      if (error.code === "auth/email-already-in-use") {
+        setError("This email is already registered. Please log in.");
+      } else if (error.code === "auth/weak-password") {
+        setError("Your password must be at least 6 characters.");
+      } else if (error.code === "auth/invalid-email") {
+        setError("Please enter a valid email address.");
+      } else {
+        setError("Something went wrong. Please try again.");
+      }
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -123,9 +170,14 @@ function Register() {
           </div>
 
           {error && <p className="auth-error">{error}</p>}
+          {success && <p className="auth-success">{success}</p>}
 
-          <button type="submit" className="auth-submit">
-            Create Account
+          <button
+            type="submit"
+            className="auth-submit"
+            disabled={loading}
+          >
+            {loading ? "Creating Account..." : "Create Account"}
           </button>
         </form>
 
@@ -138,3 +190,4 @@ function Register() {
 }
 
 export default Register;
+
