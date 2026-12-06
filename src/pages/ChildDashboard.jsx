@@ -1,7 +1,64 @@
-
 import logo from "../assets/little-voices-logo.png";
+import mascot from "../assets/mascot.jpg";
+import { useState } from "react";
 
 function ChildDashboard() {
+  const [feedback, setFeedback] = useState("I'm ready to listen!");
+  const speakWord = () => {
+    const speech = new SpeechSynthesisUtterance("Apple");
+    speech.lang = "en-US";
+    speech.rate = 0.8;
+    window.speechSynthesis.speak(speech);
+  };
+  const speakFeedback = (message) => {
+    const speech = new SpeechSynthesisUtterance(message);
+    speech.lang = "en-US";
+    speech.rate = 0.9;
+    window.speechSynthesis.speak(speech);
+  };
+const startListening = () => {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    setFeedback("Speech recognition is not supported in this browser.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "en-US";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  setFeedback("I'm listening! Say Apple.");
+
+  recognition.onresult = (event) => {
+    const spokenWord = event.results[0][0].transcript;
+
+    const recognised = spokenWord
+      .toLowerCase()
+      .replace(/[.,!?]/g, "")
+      .trim();
+
+    if (recognised.includes("apple")) {
+      const message = "I heard Apple! Amazing practice!";
+      setFeedback(message);
+      speakFeedback(message);
+    } else {
+      const message = `I heard ${spokenWord}. Let's try Apple again!`;
+      setFeedback(message);
+      speakFeedback(message);
+    }
+  };
+
+  recognition.onerror = () => {
+    setFeedback("I couldn't hear you. Let's try again!");
+  };
+
+  recognition.start();
+};
+
   return (
     <div className="child-dashboard">
       <aside className="child-sidebar">
@@ -13,12 +70,24 @@ function ChildDashboard() {
 
           <nav>
             <ul>
-              <li><a href="#dashboard">My Dashboard</a></li>
-              <li><a href="#activities">My Activities</a></li>
-              <li><a href="#speech-practice">Speech Practice</a></li>
-              <li><a href="#progress">My Progress</a></li>
-              <li><a href="#rewards">My Rewards</a></li>
-              <li><a href="#profile">My Profile</a></li>
+              <li>
+                <a href="#dashboard">My Dashboard</a>
+              </li>
+              <li>
+                <a href="#activities">My Activities</a>
+              </li>
+              <li>
+                <a href="#speech-practice">Speech Practice</a>
+              </li>
+              <li>
+                <a href="#progress">My Progress</a>
+              </li>
+              <li>
+                <a href="#rewards">My Rewards</a>
+              </li>
+              <li>
+                <a href="#profile">My Profile</a>
+              </li>
             </ul>
           </nav>
         </div>
@@ -73,16 +142,40 @@ function ChildDashboard() {
         </section>
 
         <section className="child-section" id="speech-practice">
-          <h2>Speech Buddy</h2>
-          <p>Let's practise together!</p>
+          <div className="speech-heading">
+            <div>
+              <h2>Speech Buddy AI</h2>
+              <p>Your personal speech practice companion!</p>
+            </div>
+            <span className="ai-label">AI POWERED</span>
+          </div>
 
           <div className="speech-buddy-card">
-            <h3>Today's Word</h3>
-            <h1>Apple</h1>
-            <p>Listen to the word and try saying it!</p>
+            <div className="buddy-character">
+              <img src={mascot} alt="Little Voices Speech Buddy" />
+              <h3>Meet Buddy!</h3>
+              <p>
+                I'm here to help you practise new words. Let's learn together!
+              </p>
+              <span className="buddy-status">Your practice friend</span>
+            </div>
 
-            <button>Hear Example</button>
-            <button>Start Speaking</button>
+            <div className="buddy-practice">
+              <span className="practice-label">TODAY'S PRACTICE</span>
+              <h3>Let's say this word!</h3>
+              <div className="target-word">Apple</div>
+              <p>Listen carefully, then try saying the word out loud.</p>
+
+              <div className="buddy-buttons">
+                <button onClick={speakWord}>Hear Example</button>
+                <button onClick={startListening}>Start Speaking</button>
+              </div>
+              <div className="practice-feedback">{feedback}</div>
+
+              <div className="practice-hint">
+                Every little try is a big achievement!
+              </div>
+            </div>
           </div>
         </section>
 
@@ -153,4 +246,3 @@ function ChildDashboard() {
 }
 
 export default ChildDashboard;
-
