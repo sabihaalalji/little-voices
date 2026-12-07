@@ -25,6 +25,40 @@ function TherapistDashboard() {
           </ul>
         </nav>
       </aside>
+      <main className="therapist-main">
+  <header className="therapist-header">
+    <div>
+      <h1>Welcome back, Therapist!</h1>
+      <p>Here's what's happening with your little learners today.</p>
+    </div>
+  </header>
+
+    <section className="therapist-stats">
+  <div className="therapist-stat-card">
+    <h3>My Children</h3>
+    <p>12</p>
+    <span>Children assigned to me</span>
+  </div>
+
+  <div className="therapist-stat-card">
+    <h3>Active Activities</h3>
+    <p>8</p>
+    <span>Currently assigned</span>
+  </div>
+
+  <div className="therapist-stat-card">
+    <h3>Sessions This Week</h3>
+    <p>6</p>
+    <span>Therapy sessions</span>
+  </div>
+
+  <div className="therapist-stat-card">
+    <h3>Pending Reviews</h3>
+    <p>3</p>
+    <span>Progress reports to review</span>
+  </div>
+</section>
+</main>
     </div>
   );
 }
