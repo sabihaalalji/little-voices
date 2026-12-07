@@ -1,9 +1,154 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import {
+  addDoc,
+  collection,
+  serverTimestamp,
+  query,
+  where,
+  onSnapshot
+} from "firebase/firestore";
+import { auth, db } from "../firebase";
+import { signOut, onAuthStateChanged } from "firebase/auth";
+import { useNavigate } from "react-router-dom";
 import logo from "../assets/little-voices-logo.png";
 
 function ParentDashboard() {
   const [showForm, setShowForm] = useState(false);
+
+  const [children, setChildren] = useState([]);
+  const [loadingChildren, setLoadingChildren] = useState(true);
+  const [childrenError, setChildrenError] = useState("");
+
+  const [childName, setChildName] = useState("");
+  const [childAge, setChildAge] = useState("");
+  const [dailyGoal, setDailyGoal] = useState("10");
+
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    let unsubscribeChildren;
+
+    const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
+      if (unsubscribeChildren) {
+        unsubscribeChildren();
+        unsubscribeChildren = undefined;
+      }
+
+      if (!user) {
+        setChildren([]);
+        setLoadingChildren(false);
+        navigate("/login");
+        return;
+      }
+
+      setLoadingChildren(true);
+      setChildrenError("");
+
+      const childrenQuery = query(
+        collection(db, "children"),
+        where("parentId", "==", user.uid)
+      );
+
+      unsubscribeChildren = onSnapshot(
+        childrenQuery,
+        (snapshot) => {
+          const childrenData = snapshot.docs.map((doc) => ({
+            id: doc.id,
+            ...doc.data()
+          }));
+
+          setChildren(childrenData);
+          setLoadingChildren(false);
+        },
+        (error) => {
+          console.error("Error fetching children:", error);
+          setChildrenError("Unable to load child profiles.");
+          setLoadingChildren(false);
+        }
+      );
+    });
+
+    return () => {
+      unsubscribeAuth();
+
+      if (unsubscribeChildren) {
+        unsubscribeChildren();
+      }
+    };
+  }, [navigate]);
+
+  const handleCreateChild = async (e) => {
+    e.preventDefault();
+
+    if (!auth.currentUser) {
+      setError("Please log in again before creating a profile.");
+      return;
+    }
+
+    if (!childName.trim() || !childAge) {
+      setError("Please fill in all the fields.");
+      return;
+    }
+
+    const age = Number(childAge);
+
+    if (!Number.isInteger(age) || age < 1 || age > 17) {
+      setError("Please enter a valid age between 1 and 17.");
+      return;
+    }
+
+    setSaving(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      await addDoc(collection(db, "children"), {
+        name: childName.trim(),
+        age,
+        dailyGoal: Number(dailyGoal),
+        parentId: auth.currentUser.uid,
+        therapistId: null,
+        createdAt: serverTimestamp()
+      });
+
+      setSuccess(`${childName.trim()}'s profile was created successfully!`);
+      setChildName("");
+      setChildAge("");
+      setDailyGoal("10");
+      setShowForm(false);
+    } catch (error) {
+      console.error("Error creating child profile:", error);
+      setError("We couldn't create the profile. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      navigate("/login");
+    } catch (error) {
+      console.error("Error logging out:", error);
+      setError("Unable to log out. Please try again.");
+    }
+  };
+
+  const openChildForm = () => {
+    setError("");
+    setSuccess("");
+    setShowForm(true);
+  };
+
+  const closeChildForm = () => {
+    setShowForm(false);
+    setError("");
+  };
 
   return (
     <div className="parent-dashboard">
@@ -20,15 +165,23 @@ function ParentDashboard() {
         </nav>
 
         <div className="parent-sidebar-bottom">
-          <button>Logout</button>
+          <button onClick={handleLogout}>Logout</button>
         </div>
       </aside>
 
       <main className="parent-main">
+        {success && (
+          <p className="form-success">{success}</p>
+        )}
+
         <section className="parent-welcome" id="overview">
           <div>
-            <span className="parent-eyebrow">YOUR LITTLE VOICES SPACE</span>
+            <span className="parent-eyebrow">
+              YOUR LITTLE VOICES SPACE
+            </span>
+
             <h1>Welcome to your Parent Space!</h1>
+
             <p>
               Every little step matters. Follow your child's journey
               and celebrate every achievement along the way.
@@ -45,7 +198,7 @@ function ParentDashboard() {
 
             <button
               className="add-child-button"
-              onClick={() => setShowForm(true)}
+              onClick={openChildForm}
             >
               + Add Child
             </button>
@@ -54,65 +207,135 @@ function ParentDashboard() {
           {showForm && (
             <div className="child-form-card">
               <h3>Create a Child Profile</h3>
+
               <p>Let's get your little one's space ready!</p>
 
-              <form>
-                <label>Child's Name</label>
+              <form onSubmit={handleCreateChild}>
+                <label htmlFor="childName">Child's Name</label>
+
                 <input
+                  id="childName"
                   type="text"
                   placeholder="Enter child's name"
+                  value={childName}
+                  onChange={(e) => setChildName(e.target.value)}
+                  required
                 />
 
-                <label>Child's Age</label>
+                <label htmlFor="childAge">Child's Age</label>
+
                 <input
+                  id="childAge"
                   type="number"
                   placeholder="Enter child's age"
                   min="1"
                   max="17"
+                  value={childAge}
+                  onChange={(e) => setChildAge(e.target.value)}
+                  required
                 />
 
-                <label>Daily Practice Goal</label>
-                <select defaultValue="10">
+                <label htmlFor="dailyGoal">Daily Practice Goal</label>
+
+                <select
+                  id="dailyGoal"
+                  value={dailyGoal}
+                  onChange={(e) => setDailyGoal(e.target.value)}
+                >
                   <option value="5">5 minutes</option>
                   <option value="10">10 minutes</option>
                   <option value="15">15 minutes</option>
                   <option value="20">20 minutes</option>
                 </select>
 
+                {error && (
+                  <p className="form-error">{error}</p>
+                )}
+
                 <div className="child-form-buttons">
-                  <button type="button" onClick={() => setShowForm(false)}>
+                  <button
+                    type="button"
+                    onClick={closeChildForm}
+                    disabled={saving}
+                  >
                     Cancel
                   </button>
-                  <button type="submit">Create Profile</button>
+
+                  <button type="submit" disabled={saving}>
+                    {saving ? "Creating..." : "Create Profile"}
+                  </button>
                 </div>
               </form>
             </div>
           )}
 
           {!showForm && (
-            <div className="children-empty">
-              <div className="empty-icon">♡</div>
-              <h3>Your family space starts here!</h3>
-              <p>
-                You haven't added a child profile yet.
-                Create one to begin your Little Voices journey.
-              </p>
-              <button
-                className="empty-add-button"
-                onClick={() => setShowForm(true)}
-              >
-                + Create Child Profile
-              </button>
-            </div>
+            <>
+              {loadingChildren ? (
+                <p>Loading your children's profiles...</p>
+              ) : childrenError ? (
+                <p className="form-error">{childrenError}</p>
+              ) : children.length === 0 ? (
+                <div className="children-empty">
+                  <div className="empty-icon">♡</div>
+
+                  <h3>Your family space starts here!</h3>
+
+                  <p>
+                    You haven't added a child profile yet.
+                    Create one to begin your Little Voices journey.
+                  </p>
+
+                  <button
+                    className="empty-add-button"
+                    onClick={openChildForm}
+                  >
+                    + Create Child Profile
+                  </button>
+                </div>
+              ) : (
+                <div className="children-grid">
+                  {children.map((child) => (
+                    <div
+                      className="child-profile-card"
+                      key={child.id}
+                    >
+                      <div className="child-profile-avatar">♡</div>
+
+                      <h3>{child.name}</h3>
+
+                      <p>Age: {child.age}</p>
+
+                      <p>Daily Goal: {child.dailyGoal} minutes</p>
+
+                      <button
+                        onClick={() =>
+                          navigate("/child-dashboard", {
+                            state: { childId: child.id }
+                          })
+                        }
+                      >
+                        Enter Child Space
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </section>
 
         <section className="parent-section" id="progress">
           <h2>Progress Overview</h2>
-          <p>Keep track of your child's speech practice and achievements.</p>
+
+          <p>
+            Keep track of your child's speech practice and achievements.
+          </p>
+
           <div className="parent-progress-placeholder">
             <div>
               <h3>Your child's progress will appear here</h3>
+
               <p>
                 Once a child profile is created and practice begins,
                 you'll be able to follow their progress.
@@ -131,4 +354,6 @@ function ParentDashboard() {
 }
 
 export default ParentDashboard;
+
+
 
