@@ -1,12 +1,19 @@
 
 import { useState, useEffect } from "react";
-import { collection, getDocs } from "firebase/firestore";
+import {
+  collection,
+  getDocs,
+  doc,
+  updateDoc
+} from "firebase/firestore";
 import { db } from "../firebase";
 import logo from "../assets/little-voices-logo.png";
 
 function AdminDashboard() {
   const [therapists, setTherapists] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [updatingId, setUpdatingId] = useState("");
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const fetchTherapists = async () => {
@@ -23,6 +30,7 @@ function AdminDashboard() {
         setTherapists(therapistList);
       } catch (error) {
         console.error("Error fetching therapists:", error);
+        setError("Could not load therapist applications.");
       } finally {
         setLoading(false);
       }
@@ -30,6 +38,30 @@ function AdminDashboard() {
 
     fetchTherapists();
   }, []);
+
+  async function updateTherapistStatus(therapistId, status) {
+    setUpdatingId(therapistId);
+    setError("");
+
+    try {
+      await updateDoc(doc(db, "users", therapistId), {
+        accountStatus: status
+      });
+
+      setTherapists((currentTherapists) =>
+        currentTherapists.map((therapist) =>
+          therapist.id === therapistId
+            ? { ...therapist, accountStatus: status }
+            : therapist
+        )
+      );
+    } catch (error) {
+      console.error("Error updating therapist:", error);
+      setError("Could not update therapist status. Please try again.");
+    } finally {
+      setUpdatingId("");
+    }
+  }
 
   return (
     <div className="admin-dashboard">
@@ -54,16 +86,42 @@ function AdminDashboard() {
         <section id="therapists">
           <h2>Therapist Applications</h2>
 
+          {error && <p className="auth-error">{error}</p>}
+
           {loading ? (
             <p>Loading therapists...</p>
           ) : therapists.length === 0 ? (
             <p>No therapist accounts found.</p>
           ) : (
             therapists.map((therapist) => (
-              <div key={therapist.id}>
+              <div className="therapist-application" key={therapist.id}>
                 <h3>{therapist.name}</h3>
                 <p>{therapist.email}</p>
                 <span>{therapist.accountStatus}</span>
+
+                {therapist.accountStatus === "pending" && (
+                  <div className="admin-actions">
+                    <button
+                      className="admin-approve"
+                      onClick={() =>
+                        updateTherapistStatus(therapist.id, "active")
+                      }
+                      disabled={updatingId === therapist.id}
+                    >
+                      {updatingId === therapist.id ? "Updating..." : "Approve"}
+                    </button>
+
+                    <button
+                      className="admin-reject"
+                      onClick={() =>
+                        updateTherapistStatus(therapist.id, "rejected")
+                      }
+                      disabled={updatingId === therapist.id}
+                    >
+                      {updatingId === therapist.id ? "Updating..." : "Reject"}
+                    </button>
+                  </div>
+                )}
               </div>
             ))
           )}
@@ -74,3 +132,4 @@ function AdminDashboard() {
 }
 
 export default AdminDashboard;
+

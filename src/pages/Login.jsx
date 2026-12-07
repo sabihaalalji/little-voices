@@ -29,6 +29,17 @@ function Login() {
 
       const user = userCredential.user;
 
+      const adminDoc = await getDoc(doc(db, "admins", user.uid));
+
+      console.log("Logged in email:", user.email);
+      console.log("Logged in UID:", user.uid);
+      console.log("Admin document exists:", adminDoc.exists());
+
+      if (adminDoc.exists() && adminDoc.data().role === "admin") {
+        navigate("/admin-dashboard");
+        return;
+      }
+
       const userDoc = await getDoc(doc(db, "users", user.uid));
 
       if (!userDoc.exists()) {
@@ -146,4 +157,7 @@ function Login() {
 }
 
 export default Login;
+
+
+
 
