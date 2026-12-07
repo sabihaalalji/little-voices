@@ -1,6 +1,49 @@
 import logo from "../assets/little-voices-logo.png";
+import { useState, useEffect } from "react";
+import { collection, query, where, getDocs } from "firebase/firestore";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth, db } from "../firebase";
+
+
 
 function TherapistDashboard() {
+
+    const [children, setChildren] = useState([]);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState("");
+
+useEffect(() => {
+  const unsubscribe = onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      setError("Please log in to access your dashboard.");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const childrenQuery = query(
+        collection(db, "children"),
+        where("therapistId", "==", user.uid)
+      );
+
+      const snapshot = await getDocs(childrenQuery);
+
+      const childrenList = snapshot.docs.map((document) => ({
+        id: document.id,
+        ...document.data()
+      }));
+
+      setChildren(childrenList);
+    } catch (error) {
+      console.error("Error fetching children:", error);
+      setError("Unable to load assigned children.");
+    } finally {
+      setLoading(false);
+    }
+  });
+
+  return () => unsubscribe();
+}, []);
   return (
     <div className="therapist-dashboard">
       <aside className="therapist-sidebar">
@@ -56,6 +99,116 @@ function TherapistDashboard() {
     <h3>Pending Reviews</h3>
     <p>3</p>
     <span>Progress reports to review</span>
+  </div>
+</section>
+<section className="therapist-children" id="children">
+  <div className="therapist-section-heading">
+    <div>
+      <h2>My Little Learners</h2>
+      <p>Keep track of the children you're supporting.</p>
+    </div>
+    <button>View All</button>
+  </div>
+
+  <div className="therapist-children-grid">
+    {loading ? (
+  <p>Loading children...</p>
+) : error ? (
+  <p>{error}</p>
+) : children.length === 0 ? (
+  <p>No children have been assigned to you yet.</p>
+) : (
+  children.map((child) => (
+    <div className="therapist-child-card" key={child.id}>
+      <div className="therapist-child-avatar"></div>
+      <h3>{child.name}</h3>
+      <p>Age {child.age}</p>
+      <span>Daily goal: {child.dailyGoal} minutes</span>
+      <button>View Progress</button>
+    </div>
+  ))
+)}
+</div>
+</section>
+<section className="therapist-sessions" id="sessions">
+  <div className="therapist-section-heading">
+    <div>
+      <h2>Upcoming Sessions</h2>
+      <p>Stay organised with your therapy appointments.</p>
+    </div>
+    <button>View Schedule</button>
+  </div>
+
+  <div className="therapist-session-list">
+    <div className="therapist-session-card">
+      <div>
+        <h3>Amara</h3>
+        <p>Speech and sound practice</p>
+      </div>
+      <div className="therapist-session-time">
+        <strong>10:00 AM</strong>
+        <span>Monday</span>
+      </div>
+    </div>
+
+    <div className="therapist-session-card">
+      <div>
+        <h3>Leo</h3>
+        <p>Word pronunciation practice</p>
+      </div>
+      <div className="therapist-session-time">
+        <strong>11:30 AM</strong>
+        <span>Monday</span>
+      </div>
+    </div>
+
+    <div className="therapist-session-card">
+      <div>
+        <h3>Mia</h3>
+        <p>Vocabulary development</p>
+      </div>
+      <div className="therapist-session-time">
+        <strong>2:00 PM</strong>
+        <span>Tuesday</span>
+      </div>
+    </div>
+  </div>
+</section>
+<section className="therapist-activity" id="activities">
+  <div className="therapist-section-heading">
+    <div>
+      <h2>Recent Activity</h2>
+      <p>See the latest practice updates from your learners.</p>
+    </div>
+  </div>
+
+  <div className="therapist-activity-list">
+    <div className="therapist-activity-card">
+      <div className="therapist-activity-avatar"></div>
+      <div>
+        <h3>Amara completed an activity</h3>
+        <p>Practised letter sounds · Today</p>
+      </div>
+      <span className="activity-status">Completed</span>
+    </div>
+
+    <div className="therapist-activity-card">
+      <div className="therapist-activity-avatar"></div>
+      <div>
+        <h3>Leo started a new activity</h3>
+        <p>Word pronunciation · Today</p>
+      </div>
+      <span className="activity-status">In progress</span>
+    </div>
+
+    <div className="therapist-activity-card">
+      <div className="therapist-activity-avatar"></div>
+      <div>
+        <h3>Mia completed a practice session</h3>
+        <p>Vocabulary development · Yesterday</p>
+      </div>
+      <span className="activity-status">Completed</span>
+    </div>
   </div>
 </section>
 </main>

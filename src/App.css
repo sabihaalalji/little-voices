@@ -1244,6 +1244,7 @@ html[data-theme="dark"] .theme-toggle {
   background: #E4F5E9;
 }
 
+
 .progress-card:nth-child(3) {
   background: #E8E8FF;
 }
@@ -1608,6 +1609,7 @@ html[data-theme="dark"] .theme-toggle {
     height: 330px;
   }
 }
+
 .practice-feedback {
   margin-top: 20px;
   padding: 15px;
@@ -1619,8 +1621,6 @@ html[data-theme="dark"] .theme-toggle {
   font-weight: 700;
   text-align: center;
 }
-
-
 
 .parent-dashboard {
   display: flex;
@@ -1933,6 +1933,7 @@ html[data-theme="dark"] .theme-toggle {
   background: #D99BAA;
   color: white;
 }
+
 .form-error {
   color: #C0395A;
   font-size: 14px;
@@ -2010,16 +2011,111 @@ html[data-theme="dark"] .theme-toggle {
 }
 
 .therapist-dashboard {
+  background: #F7F7FB;
+}
+.therapist-sidebar {
+  background: #F0E9FA;
+  border-right: 1px solid #E6DDF0;
+}
+
+.therapist-main {
+  padding: 38px 42px;
+}
+
+.therapist-header h1 {
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.therapist-stats {
+  gap: 18px;
+}
+
+.therapist-stat-card,
+.therapist-child-card,
+.therapist-session-card,
+.therapist-activity-card {
+  border: 1px solid #EEEAF3;
+  box-shadow: 0 3px 12px rgba(53, 39, 70, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.therapist-stat-card:hover,
+.therapist-child-card:hover,
+.therapist-session-card:hover,
+.therapist-activity-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 18px rgba(53, 39, 70, 0.08);
+}
+
+.therapist-stat-card p {
+  font-size: 32px;
+  color: #7656A5;
+}
+
+.therapist-child-avatar,
+.therapist-activity-avatar {
+  background: #F8DCE8;
+}
+
+.therapist-section-heading button,
+.therapist-child-card button {
+  background: #8061AE;
+  font-weight: 600;
+}
+
+.therapist-section-heading button:hover,
+.therapist-child-card button:hover {
+  background: #684994;
+}
+
+@media (max-width: 1000px) {
+  .therapist-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .therapist-children-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .therapist-dashboard {
+    flex-direction: column;
+  }
+
+  .therapist-sidebar {
+    width: 100%;
+    min-height: auto;
+  }
+
+  .therapist-main {
+    padding: 22px 16px;
+  }
+
+  .therapist-stats,
+  .therapist-children-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .therapist-header h1 {
+    font-size: 22px;
+  }
+}
+
+.therapist-dashboard {
   display: flex;
   min-height: 100vh;
-  background: #FAF8FD;
+  background: #F7F7FB;
   font-family: "Plus Jakarta Sans", sans-serif;
 }
 
 .therapist-sidebar {
   width: 250px;
   min-height: 100vh;
-  background: #F0E9FA;
+  background: #FFFFFF;
+  border-right: 1px solid #ECE8F2;
   padding: 28px 18px;
   display: flex;
   flex-direction: column;
@@ -2085,10 +2181,11 @@ html[data-theme="dark"] .theme-toggle {
   color: #704BA4;
   font-weight: 700;
 }
+
 .therapist-main {
   flex: 1;
-  padding: 40px;
   min-width: 0;
+  padding: 38px 42px;
 }
 
 .therapist-header {
@@ -2100,7 +2197,9 @@ html[data-theme="dark"] .theme-toggle {
 
 .therapist-header h1 {
   color: #352746;
-  font-size: 28px;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
   margin: 0 0 8px;
 }
 
@@ -2109,25 +2208,11 @@ html[data-theme="dark"] .theme-toggle {
   font-size: 14px;
   margin: 0;
 }
-@media (max-width: 1000px) {
-  .therapist-stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
 
-@media (max-width: 600px) {
-  .therapist-main {
-    padding: 20px;
-  }
-
-  .therapist-stats {
-    grid-template-columns: 1fr;
-  }
-}
 .therapist-stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
   margin-bottom: 35px;
 }
 
@@ -2135,7 +2220,14 @@ html[data-theme="dark"] .theme-toggle {
   background: #FFFFFF;
   padding: 24px;
   border-radius: 18px;
-  box-shadow: 0 4px 15px rgba(70, 45, 95, 0.06);
+  border: 1px solid #EEEAF3;
+  box-shadow: 0 3px 12px rgba(53, 39, 70, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.therapist-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 18px rgba(53, 39, 70, 0.08);
 }
 
 .therapist-stat-card h3 {
@@ -2146,8 +2238,8 @@ html[data-theme="dark"] .theme-toggle {
 }
 
 .therapist-stat-card p {
-  color: #352746;
-  font-size: 30px;
+  color: #7656A5;
+  font-size: 32px;
   font-weight: 700;
   margin: 0 0 8px;
 }
@@ -2156,29 +2248,18 @@ html[data-theme="dark"] .theme-toggle {
   color: #A093AD;
   font-size: 12px;
 }
-@media (max-width: 1000px) {
-  .therapist-stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
 
-@media (max-width: 600px) {
-  .therapist-main {
-    padding: 20px;
-  }
-
-  .therapist-stats {
-    grid-template-columns: 1fr;
-  }
-}
-.therapist-children {
-  margin-top: 35px;
+.therapist-children,
+.therapist-sessions,
+.therapist-activity {
+  margin-top: 38px;
 }
 
 .therapist-section-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 15px;
   margin-bottom: 20px;
 }
 
@@ -2197,34 +2278,45 @@ html[data-theme="dark"] .theme-toggle {
 .therapist-section-heading button,
 .therapist-child-card button {
   border: none;
-  background: #9270C5;
-  color: white;
+  background: #8061AE;
+  color: #FFFFFF;
   padding: 10px 16px;
   border-radius: 10px;
+  font-weight: 600;
   cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.therapist-section-heading button:hover,
+.therapist-child-card button:hover {
+  background: #684994;
 }
 
 .therapist-children-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
 
 .therapist-child-card {
-  background: white;
+  background: #FFFFFF;
   padding: 22px;
   border-radius: 18px;
-  box-shadow: 0 4px 15px rgba(70, 45, 95, 0.06);
+  border: 1px solid #EEEAF3;
+  box-shadow: 0 3px 12px rgba(53, 39, 70, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.therapist-child-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 18px rgba(53, 39, 70, 0.08);
 }
 
 .therapist-child-avatar {
   width: 48px;
   height: 48px;
-  display: grid;
-  place-items: center;
   background: #F8DCE8;
   border-radius: 14px;
-  font-size: 25px;
   margin-bottom: 14px;
 }
 
@@ -2248,4 +2340,151 @@ html[data-theme="dark"] .theme-toggle {
 
 .therapist-child-card button {
   width: 100%;
+}
+
+.therapist-session-list,
+.therapist-activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.therapist-session-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #FFFFFF;
+  padding: 20px 24px;
+  border-radius: 16px;
+  border: 1px solid #EEEAF3;
+  box-shadow: 0 3px 12px rgba(53, 39, 70, 0.04);
+}
+
+.therapist-session-card h3 {
+  color: #352746;
+  font-size: 15px;
+  margin: 0 0 6px;
+}
+
+.therapist-session-card p {
+  color: #806B9A;
+  font-size: 13px;
+  margin: 0;
+}
+
+.therapist-session-time {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.therapist-session-time strong {
+  color: #704BA4;
+  font-size: 14px;
+}
+
+.therapist-session-time span {
+  color: #A093AD;
+  font-size: 12px;
+}
+
+.therapist-activity-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: #FFFFFF;
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid #EEEAF3;
+  box-shadow: 0 3px 12px rgba(53, 39, 70, 0.04);
+}
+
+.therapist-activity-avatar {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  background: #F8DCE8;
+  border-radius: 12px;
+}
+
+.therapist-activity-card h3 {
+  color: #352746;
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+
+.therapist-activity-card p {
+  color: #806B9A;
+  font-size: 12px;
+  margin: 0;
+}
+
+.activity-status {
+  margin-left: auto;
+  padding: 7px 11px;
+  border-radius: 20px;
+  background: #F0E9FA;
+  color: #704BA4;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .therapist-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .therapist-children-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .therapist-dashboard {
+    flex-direction: column;
+  }
+
+  .therapist-sidebar {
+    width: 100%;
+    min-height: auto;
+    padding: 20px;
+  }
+
+  .therapist-logo {
+    margin-bottom: 18px;
+  }
+
+  .therapist-nav-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .therapist-main {
+    padding: 22px 16px;
+  }
+
+  .therapist-stats,
+  .therapist-children-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .therapist-header h1 {
+    font-size: 22px;
+  }
+
+  .therapist-session-card,
+  .therapist-activity-card {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .activity-status {
+    margin-left: 57px;
+  }
+}
+.therapist-dashboard .therapist-sidebar {
+  background-color: #F0E9FA !important;
+  width: 250px;
+  flex-shrink: 0;
 }
