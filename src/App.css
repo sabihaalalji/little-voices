@@ -2008,3 +2008,80 @@ html[data-theme="dark"] .theme-toggle {
 .child-profile-card button:hover {
   background: #B96F85;
 }
+
+.therapist-dashboard {
+  display: flex;
+  min-height: 100vh;
+  background: #FAF8FD;
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+.therapist-sidebar {
+  width: 250px;
+  min-height: 100vh;
+  background: #F0E9FA;
+  padding: 28px 18px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.therapist-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  margin-bottom: 38px;
+}
+
+.therapist-logo img {
+  width: 55px;
+  height: 55px;
+  object-fit: contain;
+}
+
+.therapist-logo h2 {
+  color: #352746;
+  font-size: 18px;
+  margin: 0;
+}
+
+.therapist-logo p {
+  color: #806B9A;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin: 5px 0 0;
+}
+
+.therapist-nav-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.therapist-nav-links li a {
+  display: flex;
+  align-items: center;
+  padding: 13px 14px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: #665577;
+  font-size: 14px;
+  font-weight: 500;
+  transition: 0.2s ease;
+}
+
+.therapist-nav-links li a:hover {
+  background: #E8DDF6;
+  color: #704BA4;
+}
+
+.therapist-nav-links li:first-child a {
+  background: #E3D5F5;
+  color: #704BA4;
+  font-weight: 700;
+}

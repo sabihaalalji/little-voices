@@ -7,6 +7,7 @@ import { ThemeProvider } from "./context/ThemeContext";
 import "./App.css";
 import ChildDashboard from "./pages/ChildDashboard";
 import ParentDashboard from "./pages/ParentDashboard";
+import TherapistDashboard from "./pages/TherapistDashboard";
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/child-dashboard" element={<ChildDashboard />} />
         <Route path="/parent-dashboard" element={<ParentDashboard />} />
+        <Route path="/therapist-dashboard" element={<TherapistDashboard />} />
         
       </Routes>
     </ThemeProvider>

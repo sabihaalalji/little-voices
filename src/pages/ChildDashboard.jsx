@@ -1,63 +1,125 @@
+
 import logo from "../assets/little-voices-logo.png";
 import mascot from "../assets/mascot.jpg";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "../firebase";
 
 function ChildDashboard() {
   const [feedback, setFeedback] = useState("I'm ready to listen!");
+  const [child, setChild] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const location = useLocation();
+  const navigate = useNavigate();
+  const childId = location.state?.childId;
+
+  useEffect(() => {
+    const fetchChild = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const childRef = doc(db, "children", childId);
+        const childSnap = await getDoc(childRef);
+
+        if (childSnap.exists()) {
+          setChild(childSnap.data());
+        } else {
+          setError("Child profile not found.");
+        }
+      } catch (error) {
+        console.error("Error fetching child:", error);
+        setError("Unable to load the child profile.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (childId) {
+      fetchChild();
+    } else {
+      setLoading(false);
+      setError("No child profile was selected.");
+    }
+  }, [childId]);
+
   const speakWord = () => {
     const speech = new SpeechSynthesisUtterance("Apple");
     speech.lang = "en-US";
     speech.rate = 0.8;
     window.speechSynthesis.speak(speech);
   };
+
   const speakFeedback = (message) => {
     const speech = new SpeechSynthesisUtterance(message);
     speech.lang = "en-US";
     speech.rate = 0.9;
     window.speechSynthesis.speak(speech);
   };
-const startListening = () => {
-  const SpeechRecognition =
-    window.SpeechRecognition || window.webkitSpeechRecognition;
 
-  if (!SpeechRecognition) {
-    setFeedback("Speech recognition is not supported in this browser.");
-    return;
+  const startListening = () => {
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      setFeedback("Speech recognition is not supported in this browser.");
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+
+    recognition.lang = "en-US";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    setFeedback("I'm listening! Say Apple.");
+
+    recognition.onresult = (event) => {
+      const spokenWord = event.results[0][0].transcript;
+
+      const recognised = spokenWord
+        .toLowerCase()
+        .replace(/[.,!?]/g, "")
+        .trim();
+
+      if (recognised.includes("apple")) {
+        const message = "I heard Apple! Amazing practice!";
+        setFeedback(message);
+        speakFeedback(message);
+      } else {
+        const message = `I heard ${spokenWord}. Let's try Apple again!`;
+        setFeedback(message);
+        speakFeedback(message);
+      }
+    };
+
+    recognition.onerror = () => {
+      setFeedback("I couldn't hear you. Let's try again!");
+    };
+
+    recognition.start();
+  };
+
+  if (loading) {
+    return <div className="child-dashboard"><main className="child-main"><p>Loading your space...</p></main></div>;
   }
 
-  const recognition = new SpeechRecognition();
-
-  recognition.lang = "en-US";
-  recognition.continuous = false;
-  recognition.interimResults = false;
-
-  setFeedback("I'm listening! Say Apple.");
-
-  recognition.onresult = (event) => {
-    const spokenWord = event.results[0][0].transcript;
-
-    const recognised = spokenWord
-      .toLowerCase()
-      .replace(/[.,!?]/g, "")
-      .trim();
-
-    if (recognised.includes("apple")) {
-      const message = "I heard Apple! Amazing practice!";
-      setFeedback(message);
-      speakFeedback(message);
-    } else {
-      const message = `I heard ${spokenWord}. Let's try Apple again!`;
-      setFeedback(message);
-      speakFeedback(message);
-    }
-  };
-
-  recognition.onerror = () => {
-    setFeedback("I couldn't hear you. Let's try again!");
-  };
-
-  recognition.start();
-};
+  if (error || !child) {
+    return (
+      <div className="child-dashboard">
+        <main className="child-main">
+          <h2>Oops!</h2>
+          <p>{error || "We couldn't find this child profile."}</p>
+          <button onClick={() => navigate("/parent-dashboard")}>
+            Back to Parent Space
+          </button>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="child-dashboard">
@@ -70,38 +132,28 @@ const startListening = () => {
 
           <nav>
             <ul>
-              <li>
-                <a href="#dashboard">My Dashboard</a>
-              </li>
-              <li>
-                <a href="#activities">My Activities</a>
-              </li>
-              <li>
-                <a href="#speech-practice">Speech Practice</a>
-              </li>
-              <li>
-                <a href="#progress">My Progress</a>
-              </li>
-              <li>
-                <a href="#rewards">My Rewards</a>
-              </li>
-              <li>
-                <a href="#profile">My Profile</a>
-              </li>
+              <li><a href="#dashboard">My Dashboard</a></li>
+              <li><a href="#activities">My Activities</a></li>
+              <li><a href="#speech-practice">Speech Practice</a></li>
+              <li><a href="#progress">My Progress</a></li>
+              <li><a href="#rewards">My Rewards</a></li>
+              <li><a href="#profile">My Profile</a></li>
             </ul>
           </nav>
         </div>
 
         <div className="sidebar-bottom">
-          <p>Leo Parker</p>
-          <button>Logout</button>
+          <p>{child.name}</p>
+          <button onClick={() => navigate("/parent-dashboard")}>
+            Exit My Space
+          </button>
         </div>
       </aside>
 
       <main className="child-main">
         <section className="child-intro" id="dashboard">
           <div className="child-greet">
-            <h1>Hello, Little Star!</h1>
+            <h1>Hello, {child.name}!</h1>
             <p>Ready for today's adventure?</p>
           </div>
 
@@ -111,7 +163,7 @@ const startListening = () => {
           </div>
 
           <div className="child-goal">
-            <h2>10 min</h2>
+            <h2>{child.dailyGoal || 10} min</h2>
             <p>Daily Goal</p>
           </div>
         </section>
@@ -147,7 +199,7 @@ const startListening = () => {
               <h2>Speech Buddy AI</h2>
               <p>Your personal speech practice companion!</p>
             </div>
-            <span className="ai-label">AI POWERED</span>
+            <span className="ai-label">SPEECH PRACTICE</span>
           </div>
 
           <div className="speech-buddy-card">
@@ -170,6 +222,7 @@ const startListening = () => {
                 <button onClick={speakWord}>Hear Example</button>
                 <button onClick={startListening}>Start Speaking</button>
               </div>
+
               <div className="practice-feedback">{feedback}</div>
 
               <div className="practice-hint">
@@ -235,8 +288,9 @@ const startListening = () => {
           <h2>My Profile</h2>
 
           <div className="profile-card">
-            <h3>Leo Parker</h3>
+            <h3>{child.name}</h3>
             <p>My Little Voices profile</p>
+            <p>Age: {child.age}</p>
             <p>My therapist: Not assigned yet</p>
           </div>
         </section>
