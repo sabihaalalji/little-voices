@@ -1,14 +1,24 @@
 
+
 import logo from "../assets/little-voices-logo.png";
 import mascot from "../assets/mascot.jpg";
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { doc, getDoc } from "firebase/firestore";
+import {
+  doc,
+  getDoc,
+  collection,
+  query,
+  where,
+  getDocs
+} from "firebase/firestore";
 import { db } from "../firebase";
 
 function ChildDashboard() {
   const [feedback, setFeedback] = useState("I'm ready to listen!");
   const [child, setChild] = useState(null);
+  const [activities, setActivities] = useState([]);
+  const [selectedActivity, setSelectedActivity] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -16,43 +26,67 @@ function ChildDashboard() {
   const navigate = useNavigate();
   const childId = location.state?.childId;
 
+  // Fetch child profile and assigned activities
   useEffect(() => {
-    const fetchChild = async () => {
+    const fetchChildData = async () => {
       try {
         setLoading(true);
         setError("");
 
+        // Get child profile
         const childRef = doc(db, "children", childId);
         const childSnap = await getDoc(childRef);
 
-        if (childSnap.exists()) {
-          setChild(childSnap.data());
-        } else {
+        if (!childSnap.exists()) {
           setError("Child profile not found.");
+          return;
         }
+
+        setChild(childSnap.data());
+
+        // Get activities assigned to this child
+        const activitiesQuery = query(
+          collection(db, "activities"),
+          where("childId", "==", childId)
+        );
+
+        const activitiesSnap = await getDocs(activitiesQuery);
+
+        const activitiesList = activitiesSnap.docs.map((document) => ({
+          id: document.id,
+          ...document.data()
+        }));
+
+        setActivities(activitiesList);
       } catch (error) {
-        console.error("Error fetching child:", error);
-        setError("Unable to load the child profile.");
+        console.error("Error fetching child data:", error);
+        setError("Unable to load your dashboard. Please try again.");
       } finally {
         setLoading(false);
       }
     };
 
     if (childId) {
-      fetchChild();
+      fetchChildData();
     } else {
       setLoading(false);
-      setError("No child profile was selected.");
+      setError("No child profile was selected. Please enter through the Parent Dashboard.");
     }
   }, [childId]);
 
+  // Get the word for the selected activity
+  const activeTargetWord =
+    selectedActivity?.targetWords?.[0] || "Apple";
+
+  // Read the target word aloud
   const speakWord = () => {
-    const speech = new SpeechSynthesisUtterance("Apple");
+    const speech = new SpeechSynthesisUtterance(activeTargetWord);
     speech.lang = "en-US";
     speech.rate = 0.8;
     window.speechSynthesis.speak(speech);
   };
 
+  // Read feedback aloud
   const speakFeedback = (message) => {
     const speech = new SpeechSynthesisUtterance(message);
     speech.lang = "en-US";
@@ -60,6 +94,7 @@ function ChildDashboard() {
     window.speechSynthesis.speak(speech);
   };
 
+  // Start speech recognition
   const startListening = () => {
     const SpeechRecognition =
       window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -75,7 +110,7 @@ function ChildDashboard() {
     recognition.continuous = false;
     recognition.interimResults = false;
 
-    setFeedback("I'm listening! Say Apple.");
+    setFeedback("I'm listening! Say " + activeTargetWord + ".");
 
     recognition.onresult = (event) => {
       const spokenWord = event.results[0][0].transcript;
@@ -85,12 +120,12 @@ function ChildDashboard() {
         .replace(/[.,!?]/g, "")
         .trim();
 
-      if (recognised.includes("apple")) {
-        const message = "I heard Apple! Amazing practice!";
+      if (recognised.includes(activeTargetWord.toLowerCase())) {
+        const message = `I heard ${activeTargetWord}! Amazing practice!`;
         setFeedback(message);
         speakFeedback(message);
       } else {
-        const message = `I heard ${spokenWord}. Let's try Apple again!`;
+        const message = `I heard ${spokenWord}. Let's try ${activeTargetWord} again!`;
         setFeedback(message);
         speakFeedback(message);
       }
@@ -103,8 +138,23 @@ function ChildDashboard() {
     recognition.start();
   };
 
+  // Select an activity and open Speech Buddy practice
+  const startActivity = (activity) => {
+    setSelectedActivity(activity);
+    setFeedback("I'm ready to help you practise!");
+    document.getElementById("speech-practice")?.scrollIntoView({
+      behavior: "smooth"
+    });
+  };
+
   if (loading) {
-    return <div className="child-dashboard"><main className="child-main"><p>Loading your space...</p></main></div>;
+    return (
+      <div className="child-dashboard">
+        <main className="child-main">
+          <p>Loading your space...</p>
+        </main>
+      </div>
+    );
   }
 
   if (error || !child) {
@@ -168,31 +218,54 @@ function ChildDashboard() {
           </div>
         </section>
 
+        {/* ACTIVITIES ASSIGNED BY THERAPIST */}
         <section className="child-section" id="activities">
-          <h2>Today's Activities</h2>
+          <h2>My Activities</h2>
           <p>Let's complete your fun activities!</p>
 
-          <div className="activity-list">
+          {activities.length === 0 ? (
             <div className="activity-card">
-              <h3>Word of the Day</h3>
-              <p>Practise your new word.</p>
-              <button>Start Activity</button>
+              <h3>No activities yet!</h3>
+              <p>Your therapist hasn't assigned an activity yet. Check back soon!</p>
             </div>
+          ) : (
+            <div className="activity-list">
+              {activities.map((activity) => (
+                <div className="activity-card" key={activity.id}>
+                  <h3>{activity.title}</h3>
 
-            <div className="activity-card">
-              <h3>Listen and Repeat</h3>
-              <p>Listen carefully and say the word.</p>
-              <button>Start Activity</button>
-            </div>
+                  <p>{activity.description}</p>
 
-            <div className="activity-card">
-              <h3>Sound Practice</h3>
-              <p>Practise your target sounds.</p>
-              <button>Start Activity</button>
+                  <p>
+                    <strong>Activity:</strong>{" "}
+                    {activity.type.replaceAll("-", " ")}
+                  </p>
+
+                  {activity.targetWords?.length > 0 && (
+                    <p>
+                      <strong>Words to practise:</strong>{" "}
+                      {activity.targetWords.join(", ")}
+                    </p>
+                  )}
+
+                  <span>
+                    {activity.status === "completed"
+                      ? "Completed"
+                      : "Ready to practise"}
+                  </span>
+
+                  {activity.status !== "completed" && (
+                    <button onClick={() => startActivity(activity)}>
+                      Start Activity
+                    </button>
+                  )}
+                </div>
+              ))}
             </div>
-          </div>
+          )}
         </section>
 
+        {/* SPEECH BUDDY */}
         <section className="child-section" id="speech-practice">
           <div className="speech-heading">
             <div>
@@ -213,10 +286,21 @@ function ChildDashboard() {
             </div>
 
             <div className="buddy-practice">
-              <span className="practice-label">TODAY'S PRACTICE</span>
-              <h3>Let's say this word!</h3>
-              <div className="target-word">Apple</div>
-              <p>Listen carefully, then try saying the word out loud.</p>
+              <span className="practice-label">
+                {selectedActivity ? "YOUR ASSIGNED PRACTICE" : "TODAY'S PRACTICE"}
+              </span>
+
+              <h3>
+                {selectedActivity
+                  ? selectedActivity.title
+                  : "Let's say this word!"}
+              </h3>
+
+              <div className="target-word">{activeTargetWord}</div>
+
+              <p>
+                Listen carefully, then try saying the word out loud.
+              </p>
 
               <div className="buddy-buttons">
                 <button onClick={speakWord}>Hear Example</button>
@@ -232,6 +316,7 @@ function ChildDashboard() {
           </div>
         </section>
 
+        {/* PROGRESS */}
         <section className="child-section" id="progress">
           <h2>My Progress</h2>
 
@@ -257,6 +342,7 @@ function ChildDashboard() {
           </div>
         </section>
 
+        {/* REWARDS */}
         <section className="child-section" id="rewards">
           <h2>My Rewards</h2>
           <p>Look at everything you've achieved!</p>
@@ -284,6 +370,7 @@ function ChildDashboard() {
           </div>
         </section>
 
+        {/* PROFILE */}
         <section className="child-section" id="profile">
           <h2>My Profile</h2>
 
@@ -291,7 +378,7 @@ function ChildDashboard() {
             <h3>{child.name}</h3>
             <p>My Little Voices profile</p>
             <p>Age: {child.age}</p>
-            <p>My therapist: Not assigned yet</p>
+            <p>My therapist: {child.therapistId ? "My therapist is connected!" : "Not assigned yet"}</p>
           </div>
         </section>
       </main>
