@@ -177,19 +177,21 @@ function ChildDashboard() {
         selectedActivity.id
       );
 
-      await updateDoc(activityRef, {
-        status: "completed",
-        completedAt: serverTimestamp(),
-        completedBy: childId,
-        updatedAt: serverTimestamp()
-      });
+    await updateDoc(activityRef, {
+  status: "completed",
+  reviewStatus: "pending",
+  completedAt: serverTimestamp(),
+  completedBy: childId,
+  updatedAt: serverTimestamp()
+});
 
       setShowCelebration(true);
 
-      const updatedActivity = {
-        ...selectedActivity,
-        status: "completed"
-      };
+     const updatedActivity = {
+  ...selectedActivity,
+  status: "completed",
+  reviewStatus: "pending"
+};
 
       setActivities((previousActivities) =>
         previousActivities.map((activity) =>

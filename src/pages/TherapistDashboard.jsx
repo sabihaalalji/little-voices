@@ -14,6 +14,7 @@ import { auth, db } from "../firebase";
 
 function TherapistDashboard() {
   const [children, setChildren] = useState([]);
+  const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -24,8 +25,11 @@ function TherapistDashboard() {
   const [targetWords, setTargetWords] = useState("");
   const [selectedChildIds, setSelectedChildIds] = useState([]);
   const [savingActivity, setSavingActivity] = useState(false);
+  const activeActivities = activities.filter(
+  (activity) => activity.status === "assigned"
+).length;
 
-  // Select or deselect children
+  
   const handleChildSelection = (childId) => {
     setSelectedChildIds((current) =>
       current.includes(childId)
@@ -34,7 +38,7 @@ function TherapistDashboard() {
     );
   };
 
-  // Fetch children assigned to the logged-in therapist
+ 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!user) {
@@ -57,6 +61,19 @@ function TherapistDashboard() {
         }));
 
         setChildren(childrenList);
+        const activitiesQuery = query(
+  collection(db, "activities"),
+  where("therapistId", "==", user.uid)
+);
+
+const activitiesSnapshot = await getDocs(activitiesQuery);
+
+const activitiesList = activitiesSnapshot.docs.map((document) => ({
+  id: document.id,
+  ...document.data()
+}));
+
+setActivities(activitiesList);
       } catch (error) {
         console.error("Error fetching children:", error);
         setError("Unable to load assigned children.");
@@ -68,7 +85,7 @@ function TherapistDashboard() {
     return () => unsubscribe();
   }, []);
 
-  // Save and assign an activity
+ 
   const handleAssignActivity = async () => {
     if (!activityTitle.trim()) {
       setError("Please enter an activity title.");
@@ -169,13 +186,13 @@ function TherapistDashboard() {
 
           <div className="therapist-stat-card">
             <h3>Active Activities</h3>
-            <p>8</p>
+            <p>{activeActivities}</p>
             <span>Currently assigned</span>
           </div>
 
           <div className="therapist-stat-card">
             <h3>Sessions This Week</h3>
-            <p>6</p>
+            <p>0</p>
             <span>Therapy sessions</span>
           </div>
 
