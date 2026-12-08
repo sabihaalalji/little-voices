@@ -24,6 +24,7 @@ function ChildDashboard() {
   const [error, setError] = useState("");
   const [completingActivity, setCompletingActivity] = useState(false);
   const [completionMessage, setCompletionMessage] = useState("");
+  const [showCelebration, setShowCelebration] = useState(false);
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -150,6 +151,7 @@ function ChildDashboard() {
     setSelectedActivity(activity);
     setFeedback("I'm ready to help you practise!");
     setCompletionMessage("");
+    setShowCelebration(false);
 
     document.getElementById("speech-practice")?.scrollIntoView({
       behavior: "smooth"
@@ -181,6 +183,8 @@ function ChildDashboard() {
         completedBy: childId,
         updatedAt: serverTimestamp()
       });
+
+      setShowCelebration(true);
 
       const updatedActivity = {
         ...selectedActivity,
@@ -385,19 +389,25 @@ function ChildDashboard() {
               <div className="practice-feedback">{feedback}</div>
 
               {selectedActivity && (
-                <div className="complete-activity">
-                  {selectedActivity.status === "completed" ? (
-                    <p>You've already completed this activity! ⭐</p>
-                  ) : (
-                    <button
-                      onClick={completeActivity}
-                      disabled={completingActivity}
-                    >
-                      {completingActivity
-                        ? "Saving your progress..."
-                        : "Complete Activity"}
-                    </button>
+                <div className={`complete-activity ${showCelebration ? "celebrate" : ""}`}>
+                  {showCelebration && (
+                    <div className="celebration-stars" aria-hidden="true">
+                      {Array.from({ length: 16 }).map((_, index) => (
+                        <span key={index}>★</span>
+                      ))}
+                    </div>
                   )}
+
+                  <button
+                    onClick={completeActivity}
+                    disabled={completingActivity || selectedActivity.status === "completed"}
+                  >
+                    {completingActivity
+                      ? "Saving your progress..."
+                      : selectedActivity.status === "completed"
+                        ? "Completed! ⭐"
+                        : "Complete Activity"}
+                  </button>
 
                   {completionMessage && (
                     <p>{completionMessage}</p>
