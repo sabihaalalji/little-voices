@@ -1,5 +1,4 @@
 
-
 import logo from "../assets/little-voices-logo.png";
 import mascot from "../assets/mascot.jpg";
 import { useState, useEffect } from "react";
@@ -10,7 +9,9 @@ import {
   collection,
   query,
   where,
-  getDocs
+  getDocs,
+  updateDoc,
+  serverTimestamp
 } from "firebase/firestore";
 import { db } from "../firebase";
 
@@ -21,19 +22,19 @@ function ChildDashboard() {
   const [selectedActivity, setSelectedActivity] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [completingActivity, setCompletingActivity] = useState(false);
+  const [completionMessage, setCompletionMessage] = useState("");
 
   const location = useLocation();
   const navigate = useNavigate();
   const childId = location.state?.childId;
 
-  // Fetch child profile and assigned activities
   useEffect(() => {
     const fetchChildData = async () => {
       try {
         setLoading(true);
         setError("");
 
-        // Get child profile
         const childRef = doc(db, "children", childId);
         const childSnap = await getDoc(childRef);
 
@@ -44,7 +45,6 @@ function ChildDashboard() {
 
         setChild(childSnap.data());
 
-        // Get activities assigned to this child
         const activitiesQuery = query(
           collection(db, "activities"),
           where("childId", "==", childId)
@@ -70,15 +70,23 @@ function ChildDashboard() {
       fetchChildData();
     } else {
       setLoading(false);
-      setError("No child profile was selected. Please enter through the Parent Dashboard.");
+      setError(
+        "No child profile was selected. Please enter through the Parent Dashboard."
+      );
     }
   }, [childId]);
 
-  // Get the word for the selected activity
+  const completedActivities = activities.filter(
+    (activity) => activity.status === "completed"
+  );
+
+  const completedCount = completedActivities.length;
+  const pendingCount = activities.length - completedCount;
+  const stars = completedCount * 5;
+
   const activeTargetWord =
     selectedActivity?.targetWords?.[0] || "Apple";
 
-  // Read the target word aloud
   const speakWord = () => {
     const speech = new SpeechSynthesisUtterance(activeTargetWord);
     speech.lang = "en-US";
@@ -86,7 +94,6 @@ function ChildDashboard() {
     window.speechSynthesis.speak(speech);
   };
 
-  // Read feedback aloud
   const speakFeedback = (message) => {
     const speech = new SpeechSynthesisUtterance(message);
     speech.lang = "en-US";
@@ -94,13 +101,14 @@ function ChildDashboard() {
     window.speechSynthesis.speak(speech);
   };
 
-  // Start speech recognition
   const startListening = () => {
     const SpeechRecognition =
       window.SpeechRecognition || window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-      setFeedback("Speech recognition is not supported in this browser.");
+      setFeedback(
+        "Speech recognition is not supported in this browser."
+      );
       return;
     }
 
@@ -138,13 +146,74 @@ function ChildDashboard() {
     recognition.start();
   };
 
-  // Select an activity and open Speech Buddy practice
   const startActivity = (activity) => {
     setSelectedActivity(activity);
     setFeedback("I'm ready to help you practise!");
+    setCompletionMessage("");
+
     document.getElementById("speech-practice")?.scrollIntoView({
       behavior: "smooth"
     });
+  };
+
+  const completeActivity = async () => {
+    if (!selectedActivity || !childId || completingActivity) {
+      return;
+    }
+
+    if (selectedActivity.status === "completed") {
+      return;
+    }
+
+    try {
+      setCompletingActivity(true);
+      setCompletionMessage("");
+
+      const activityRef = doc(
+        db,
+        "activities",
+        selectedActivity.id
+      );
+
+      await updateDoc(activityRef, {
+        status: "completed",
+        completedAt: serverTimestamp(),
+        completedBy: childId,
+        updatedAt: serverTimestamp()
+      });
+
+      const updatedActivity = {
+        ...selectedActivity,
+        status: "completed"
+      };
+
+      setActivities((previousActivities) =>
+        previousActivities.map((activity) =>
+          activity.id === selectedActivity.id
+            ? updatedActivity
+            : activity
+        )
+      );
+
+      setSelectedActivity(updatedActivity);
+
+      setCompletionMessage(
+        "Amazing work! You completed your activity and earned 5 stars!"
+      );
+
+      setFeedback("You did it! I'm so proud of your practice!");
+
+      speakFeedback(
+        "Amazing work! You completed your activity and earned five stars!"
+      );
+    } catch (error) {
+      console.error("Error completing activity:", error);
+      setCompletionMessage(
+        "We couldn't save your progress. Please try again."
+      );
+    } finally {
+      setCompletingActivity(false);
+    }
   };
 
   if (loading) {
@@ -208,8 +277,8 @@ function ChildDashboard() {
           </div>
 
           <div className="child-streak">
-            <h2>4 days</h2>
-            <p>Your streak</p>
+            <h2>{completedCount}</h2>
+            <p>Activities completed</p>
           </div>
 
           <div className="child-goal">
@@ -218,7 +287,6 @@ function ChildDashboard() {
           </div>
         </section>
 
-        {/* ACTIVITIES ASSIGNED BY THERAPIST */}
         <section className="child-section" id="activities">
           <h2>My Activities</h2>
           <p>Let's complete your fun activities!</p>
@@ -226,7 +294,10 @@ function ChildDashboard() {
           {activities.length === 0 ? (
             <div className="activity-card">
               <h3>No activities yet!</h3>
-              <p>Your therapist hasn't assigned an activity yet. Check back soon!</p>
+              <p>
+                Your therapist hasn't assigned an activity yet.
+                Check back soon!
+              </p>
             </div>
           ) : (
             <div className="activity-list">
@@ -265,7 +336,6 @@ function ChildDashboard() {
           )}
         </section>
 
-        {/* SPEECH BUDDY */}
         <section className="child-section" id="speech-practice">
           <div className="speech-heading">
             <div>
@@ -280,14 +350,17 @@ function ChildDashboard() {
               <img src={mascot} alt="Little Voices Speech Buddy" />
               <h3>Meet Buddy!</h3>
               <p>
-                I'm here to help you practise new words. Let's learn together!
+                I'm here to help you practise new words.
+                Let's learn together!
               </p>
               <span className="buddy-status">Your practice friend</span>
             </div>
 
             <div className="buddy-practice">
               <span className="practice-label">
-                {selectedActivity ? "YOUR ASSIGNED PRACTICE" : "TODAY'S PRACTICE"}
+                {selectedActivity
+                  ? "YOUR ASSIGNED PRACTICE"
+                  : "TODAY'S PRACTICE"}
               </span>
 
               <h3>
@@ -296,7 +369,9 @@ function ChildDashboard() {
                   : "Let's say this word!"}
               </h3>
 
-              <div className="target-word">{activeTargetWord}</div>
+              <div className="target-word">
+                {activeTargetWord}
+              </div>
 
               <p>
                 Listen carefully, then try saying the word out loud.
@@ -309,6 +384,27 @@ function ChildDashboard() {
 
               <div className="practice-feedback">{feedback}</div>
 
+              {selectedActivity && (
+                <div className="complete-activity">
+                  {selectedActivity.status === "completed" ? (
+                    <p>You've already completed this activity! ⭐</p>
+                  ) : (
+                    <button
+                      onClick={completeActivity}
+                      disabled={completingActivity}
+                    >
+                      {completingActivity
+                        ? "Saving your progress..."
+                        : "Complete Activity"}
+                    </button>
+                  )}
+
+                  {completionMessage && (
+                    <p>{completionMessage}</p>
+                  )}
+                </div>
+              )}
+
               <div className="practice-hint">
                 Every little try is a big achievement!
               </div>
@@ -316,61 +412,76 @@ function ChildDashboard() {
           </div>
         </section>
 
-        {/* PROGRESS */}
         <section className="child-section" id="progress">
           <h2>My Progress</h2>
 
           <div className="progress-cards">
             <div className="progress-card">
-              <h3>52 min</h3>
-              <p>Practice Time</p>
-            </div>
-
-            <div className="progress-card">
-              <h3>12</h3>
+              <h3>{completedCount}</h3>
               <p>Activities Completed</p>
             </div>
 
             <div className="progress-card">
-              <h3>4 days</h3>
-              <p>Current Streak</p>
+              <h3>{pendingCount}</h3>
+              <p>Activities Remaining</p>
+            </div>
+
+            <div className="progress-card">
+              <h3>{activities.length}</h3>
+              <p>Total Activities</p>
             </div>
           </div>
 
           <div className="weekly-progress">
-            <h3>My Weekly Progress</h3>
+            <h3>My Progress</h3>
+            <p>
+              You've completed {completedCount} out of{" "}
+              {activities.length} assigned activities!
+            </p>
           </div>
         </section>
 
-        {/* REWARDS */}
         <section className="child-section" id="rewards">
           <h2>My Rewards</h2>
           <p>Look at everything you've achieved!</p>
 
           <div className="rewards-card">
-            <h3>24 Stars</h3>
-            <p>Keep practising to earn more stars!</p>
+            <h3>{stars} Stars ⭐</h3>
+            <p>
+              You earn 5 stars every time you complete an activity!
+            </p>
           </div>
 
           <div className="badges">
             <div className="badge-card">
               <h3>Word Explorer</h3>
-              <p>Learn new words</p>
+              <p>
+                {completedCount >= 1
+                  ? "You've earned this badge!"
+                  : "Complete your first activity to unlock!"}
+              </p>
             </div>
 
             <div className="badge-card">
               <h3>Brave Voice</h3>
-              <p>Keep trying!</p>
+              <p>
+                {completedCount >= 3
+                  ? "You've earned this badge!"
+                  : "Complete 3 activities to unlock!"}
+              </p>
             </div>
 
             <div className="badge-card">
               <h3>Practice Star</h3>
-              <p>Complete your activities</p>
+              <p>
+                {completedCount >= 5
+                  ? "You've earned this badge!"
+                  : "Complete 5 activities to unlock!"}
+              </p>
             </div>
           </div>
         </section>
 
-        {/* PROFILE */}
         <section className="child-section" id="profile">
           <h2>My Profile</h2>
 
@@ -378,7 +489,12 @@ function ChildDashboard() {
             <h3>{child.name}</h3>
             <p>My Little Voices profile</p>
             <p>Age: {child.age}</p>
-            <p>My therapist: {child.therapistId ? "My therapist is connected!" : "Not assigned yet"}</p>
+            <p>
+              My therapist:{" "}
+              {child.therapistId
+                ? "My therapist is connected!"
+                : "Not assigned yet"}
+            </p>
           </div>
         </section>
       </main>
@@ -387,3 +503,4 @@ function ChildDashboard() {
 }
 
 export default ChildDashboard;
+
