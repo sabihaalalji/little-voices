@@ -11,7 +11,14 @@ function TherapistDashboard() {
     const [children, setChildren] = useState([]);
 const [loading, setLoading] = useState(true);
 const [error, setError] = useState("");
+const [showActivityForm, setShowActivityForm] = useState(false);
 
+const [activityTitle, setActivityTitle] = useState("");
+const [activityDescription, setActivityDescription] = useState("");
+const [activityType, setActivityType] = useState("word-practice");
+const [targetWords, setTargetWords] = useState("");
+
+const [selectedChildIds, setSelectedChildIds] = useState([]);
 useEffect(() => {
   const unsubscribe = onAuthStateChanged(auth, async (user) => {
     if (!user) {
@@ -79,7 +86,7 @@ useEffect(() => {
     <section className="therapist-stats">
   <div className="therapist-stat-card">
     <h3>My Children</h3>
-    <p>12</p>
+    <p>{children.length}</p>
     <span>Children assigned to me</span>
   </div>
 

@@ -6,7 +6,10 @@ import {
   serverTimestamp,
   query,
   where,
-  onSnapshot
+  onSnapshot,
+  getDocs,
+  updateDoc,
+  doc
 } from "firebase/firestore";
 import { auth, db } from "../firebase";
 import { signOut, onAuthStateChanged } from "firebase/auth";
@@ -19,6 +22,11 @@ function ParentDashboard() {
   const [children, setChildren] = useState([]);
   const [loadingChildren, setLoadingChildren] = useState(true);
   const [childrenError, setChildrenError] = useState("");
+
+  const [therapists, setTherapists] = useState([]);
+  const [selectedTherapists, setSelectedTherapists] = useState({});
+  const [assigningChildId, setAssigningChildId] = useState("");
+  const [assignmentMessage, setAssignmentMessage] = useState("");
 
   const [childName, setChildName] = useState("");
   const [childAge, setChildAge] = useState("");
@@ -81,6 +89,58 @@ function ParentDashboard() {
       }
     };
   }, [navigate]);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        setTherapists([]);
+        return;
+      }
+
+      try {
+        const snapshot = await getDocs(
+          collection(db, "therapistProfiles")
+        );
+
+        const therapistList = snapshot.docs.map((document) => ({
+          id: document.id,
+          ...document.data()
+        }));
+
+        setTherapists(therapistList);
+      } catch (error) {
+        console.error("Error fetching therapists:", error);
+        setAssignmentMessage("Unable to load approved therapists.");
+      }
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  async function handleAssignTherapist(childId) {
+    const therapistId = selectedTherapists[childId];
+
+    if (!therapistId) {
+      setAssignmentMessage("Please select a therapist first.");
+      return;
+    }
+
+    setAssigningChildId(childId);
+    setAssignmentMessage("");
+
+    try {
+      await updateDoc(doc(db, "children", childId), {
+        therapistId: therapistId
+      });
+
+      setAssignmentMessage("Therapist assigned successfully!");
+    } catch (error) {
+      console.error("Error assigning therapist:", error);
+      setAssignmentMessage("Could not assign therapist. Please try again.");
+    } finally {
+      setAssigningChildId("");
+    }
+  }
 
   const handleCreateChild = async (e) => {
     e.preventDefault();
@@ -204,6 +264,10 @@ function ParentDashboard() {
             </button>
           </div>
 
+          {assignmentMessage && (
+            <p className="form-success">{assignmentMessage}</p>
+          )}
+
           {showForm && (
             <div className="child-form-card">
               <h3>Create a Child Profile</h3>
@@ -308,6 +372,48 @@ function ParentDashboard() {
 
                       <p>Daily Goal: {child.dailyGoal} minutes</p>
 
+                      <p>
+                        Assigned Therapist: {
+                          therapists.find(
+                            (therapist) => therapist.id === child.therapistId
+                          )?.name || "Not assigned yet"
+                        }
+                      </p>
+
+                      <select
+                        value={
+                          selectedTherapists[child.id] ??
+                          child.therapistId ??
+                          ""
+                        }
+                        onChange={(event) =>
+                          setSelectedTherapists((current) => ({
+                            ...current,
+                            [child.id]: event.target.value
+                          }))
+                        }
+                      >
+                        <option value="">Choose a therapist</option>
+
+                        {therapists.map((therapist) => (
+                          <option key={therapist.id} value={therapist.id}>
+                            {therapist.name}
+                          </option>
+                        ))}
+                      </select>
+
+                      <button
+                        onClick={() => handleAssignTherapist(child.id)}
+                        disabled={
+                          !selectedTherapists[child.id] ||
+                          assigningChildId === child.id
+                        }
+                      >
+                        {assigningChildId === child.id
+                          ? "Assigning..."
+                          : "Assign Therapist"}
+                      </button>
+
                       <button
                         onClick={() =>
                           navigate("/child-dashboard", {
@@ -354,6 +460,7 @@ function ParentDashboard() {
 }
 
 export default ParentDashboard;
+
 
 
 

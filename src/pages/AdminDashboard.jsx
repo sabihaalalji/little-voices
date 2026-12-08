@@ -29,18 +29,8 @@ function AdminDashboard() {
           }))
           .filter((user) => user.role === "therapist");
 
-        await Promise.all(
-          therapistList
-            .filter((therapist) => therapist.accountStatus === "active")
-            .map((therapist) =>
-              setDoc(doc(db, "therapistProfiles", therapist.id), {
-                uid: therapist.id,
-                name: therapist.name
-              })
-            )
-        );
-
         setTherapists(therapistList);
+
       } catch (error) {
         console.error("Error fetching therapists:", error);
         setError("Could not load therapist applications.");
@@ -83,6 +73,7 @@ function AdminDashboard() {
             : therapist
         )
       );
+
     } catch (error) {
       console.error("Error updating therapist:", error);
       setError("Could not update therapist status. Please try again.");
@@ -160,5 +151,6 @@ function AdminDashboard() {
 }
 
 export default AdminDashboard;
+
 
 
