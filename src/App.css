@@ -2655,3 +2655,44 @@ html[data-theme="dark"] .theme-toggle {
   }
 }
 
+.admin-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.admin-actions button {
+  border: none;
+  padding: 11px 24px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.admin-approve {
+  background: #e5f5eb;
+  color: #348457;
+}
+
+.admin-approve:hover {
+  background: #ccebd8;
+  transform: translateY(-2px);
+}
+
+.admin-reject {
+  background: #fde9ed;
+  color: #c45c70;
+}
+
+.admin-reject:hover {
+  background: #f8d3dc;
+  transform: translateY(-2px);
+}
+
+.admin-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+

@@ -4,7 +4,9 @@ import {
   collection,
   getDocs,
   doc,
-  updateDoc
+  updateDoc,
+  setDoc,
+  deleteDoc
 } from "firebase/firestore";
 import { db } from "../firebase";
 import logo from "../assets/little-voices-logo.png";
@@ -27,6 +29,17 @@ function AdminDashboard() {
           }))
           .filter((user) => user.role === "therapist");
 
+        await Promise.all(
+          therapistList
+            .filter((therapist) => therapist.accountStatus === "active")
+            .map((therapist) =>
+              setDoc(doc(db, "therapistProfiles", therapist.id), {
+                uid: therapist.id,
+                name: therapist.name
+              })
+            )
+        );
+
         setTherapists(therapistList);
       } catch (error) {
         console.error("Error fetching therapists:", error);
@@ -47,6 +60,21 @@ function AdminDashboard() {
       await updateDoc(doc(db, "users", therapistId), {
         accountStatus: status
       });
+
+      if (status === "active") {
+        const therapist = therapists.find(
+          (item) => item.id === therapistId
+        );
+
+        await setDoc(doc(db, "therapistProfiles", therapistId), {
+          uid: therapistId,
+          name: therapist.name
+        });
+      }
+
+      if (status === "rejected") {
+        await deleteDoc(doc(db, "therapistProfiles", therapistId));
+      }
 
       setTherapists((currentTherapists) =>
         currentTherapists.map((therapist) =>
@@ -132,4 +160,5 @@ function AdminDashboard() {
 }
 
 export default AdminDashboard;
+
 
