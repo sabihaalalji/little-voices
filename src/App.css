@@ -2503,4 +2503,363 @@ html[data-theme="dark"] .theme-toggle {
   }
 }
 
+.admin-dashboard {
+  min-height: 100vh;
+  display: flex;
+  background: #faf8fd;
+  color: #302744;
+  font-family: "Poppins", sans-serif;
+}
+
+.admin-sidebar {
+  width: 260px;
+  min-height: 100vh;
+  padding: 35px 24px;
+  background: linear-gradient(180deg, #eee7fa 0%, #f8e8f1 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 10;
+}
+
+.admin-sidebar img {
+  width: 115px;
+  height: 95px;
+  object-fit: contain;
+  margin-bottom: 12px;
+}
+
+.admin-sidebar h2 {
+  color: #684d91;
+  font-size: 23px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.admin-sidebar > p {
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 700;
+  color: #a17bb8;
+  margin-bottom: 55px;
+}
+
+.admin-sidebar nav {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-sidebar nav a {
+  text-decoration: none;
+  color: #625477;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 14px 18px;
+  border-radius: 13px;
+  transition: 0.25s ease;
+}
+
+.admin-sidebar nav a:hover,
+.admin-sidebar nav a:focus-visible {
+  background: #ffffff;
+  color: #805bb0;
+  transform: translateX(4px);
+  outline: none;
+}
+
+.admin-main {
+  flex: 1;
+  margin-left: 260px;
+  padding: 55px 65px;
+  min-width: 0;
+}
+
+.admin-main header {
+  margin-bottom: 45px;
+  padding: 35px 40px;
+  background: linear-gradient(120deg, #e9def8, #f9e5ef);
+  border-radius: 24px;
+}
+
+.admin-main header h1 {
+  font-size: 32px;
+  color: #49365f;
+  margin: 0 0 10px;
+  font-weight: 700;
+}
+
+.admin-main header p {
+  color: #786987;
+  font-size: 14px;
+  margin: 0;
+}
+
+.admin-main section {
+  background: #ffffff;
+  padding: 35px;
+  border-radius: 22px;
+  box-shadow: 0 8px 30px rgba(74, 49, 94, 0.06);
+}
+
+.admin-main section > h2 {
+  font-size: 22px;
+  color: #49365f;
+  margin: 0 0 28px;
+}
+
+.therapist-application {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 24px;
+  margin-bottom: 16px;
+  background: #fcfaff;
+  border: 1px solid #eee7f5;
+  border-radius: 17px;
+  transition: 0.25s ease;
+}
+
+.therapist-application:hover {
+  border-color: #d9c6ed;
+  box-shadow: 0 6px 18px rgba(102, 74, 133, 0.07);
+}
+
+.therapist-application h3 {
+  width: 100%;
+  color: #49365f;
+  font-size: 17px;
+  margin: 0;
+}
+
+.therapist-application p {
+  color: #887b98;
+  font-size: 13px;
+  margin: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.therapist-application > span {
+  padding: 7px 14px;
+  border-radius: 30px;
+  background: #f0e9fa;
+  color: #7655a0;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.admin-actions {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.admin-actions button {
+  border: none;
+  padding: 11px 22px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.admin-approve {
+  background: #e4f4eb;
+  color: #347c57;
+}
+
+.admin-approve:hover {
+  background: #ccebd9;
+}
+
+.admin-reject {
+  background: #fbe8ed;
+  color: #b44d69;
+}
+
+.admin-reject:hover {
+  background: #f5d2dc;
+}
+
+.admin-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-main .auth-error {
+  padding: 13px 16px;
+  border-radius: 10px;
+  background: #fff0f1;
+  color: #b4445a;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 900px) {
+  .admin-sidebar {
+    width: 210px;
+    padding: 30px 18px;
+  }
+
+  .admin-main {
+    margin-left: 210px;
+    padding: 35px 25px;
+  }
+
+  .admin-main header {
+    padding: 28px;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-dashboard {
+    flex-direction: column;
+  }
+
+  .admin-sidebar {
+    position: relative;
+    width: 100%;
+    min-height: auto;
+    padding: 18px;
+  }
+
+  .admin-sidebar img {
+    width: 75px;
+    height: 60px;
+    margin-bottom: 5px;
+  }
+
+  .admin-sidebar h2 {
+    font-size: 20px;
+  }
+
+  .admin-sidebar > p {
+    margin-bottom: 15px;
+  }
+
+  .admin-sidebar nav {
+    flex-direction: row;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .admin-sidebar nav a {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .admin-main {
+    margin-left: 0;
+    padding: 24px 16px;
+  }
+
+  .admin-main header {
+    padding: 25px 22px;
+    margin-bottom: 25px;
+  }
+
+  .admin-main header h1 {
+    font-size: 25px;
+  }
+
+  .admin-main section {
+    padding: 22px 17px;
+  }
+
+  .therapist-application {
+    padding: 18px;
+  }
+
+  .admin-actions button {
+    flex: 1;
+    padding: 11px 10px;
+  }
+}
+.therapist-assessments {
+  background: #fff;
+  padding: 30px;
+  border-radius: 22px;
+  margin-top: 28px;
+  box-shadow: 0 8px 25px rgba(85, 60, 110, 0.06);
+}
+
+.therapist-assessment-list {
+  display: grid;
+  gap: 15px;
+  margin-top: 22px;
+}
+
+.therapist-assessment-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+  border: 1px solid #eee5f5;
+  border-radius: 16px;
+  background: #fcfaff;
+}
+
+.therapist-assessment-card h3 {
+  color: #49365f;
+  margin: 0 0 8px;
+}
+
+.therapist-assessment-card p {
+  color: #766987;
+  margin: 0 0 7px;
+  font-size: 14px;
+}
+
+.therapist-assessment-card span {
+  color: #a08eae;
+  font-size: 12px;
+}
+
+.assessment-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: #f0e8fa;
+}
+
+.assessment-score strong {
+  color: #7954a4;
+  font-size: 25px;
+}
+
+.assessment-score span {
+  color: #7954a4;
+  font-size: 11px;
+}
+
+@media (max-width: 600px) {
+  .therapist-assessments {
+    padding: 20px 16px;
+  }
+
+  .therapist-assessment-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .assessment-score {
+    align-items: flex-start;
+    width: 100%;
+  }
+}
 

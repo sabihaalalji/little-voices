@@ -7,6 +7,7 @@ import {
   query,
   where,
   getDocs,
+  getDoc,
   addDoc,
   serverTimestamp,
   doc,
@@ -16,6 +17,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { auth, db } from "../firebase";
 
 function TherapistDashboard() {
+  const [assessments, setAssessments] = useState([]);
   const [children, setChildren] = useState([]);
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -40,23 +42,15 @@ function TherapistDashboard() {
       activity.reviewStatus === "pending"
   ).length;
 
-  const handleChildSelection = (childId) => {
-    setSelectedChildIds((current) =>
-      current.includes(childId)
-        ? current.filter((id) => id !== childId)
-        : [...current, childId]
-    );
-  };
-
   const fetchActivities = async (therapistId) => {
     const activitiesQuery = query(
       collection(db, "activities"),
       where("therapistId", "==", therapistId)
     );
 
-    const activitiesSnapshot = await getDocs(activitiesQuery);
+    const snapshot = await getDocs(activitiesQuery);
 
-    const activitiesList = activitiesSnapshot.docs.map((document) => ({
+    const activitiesList = snapshot.docs.map((document) => ({
       id: document.id,
       ...document.data()
     }));
@@ -65,8 +59,15 @@ function TherapistDashboard() {
   };
 
   useEffect(() => {
+    let isMounted = true;
+
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (!isMounted) return;
+
       if (!user) {
+        setChildren([]);
+        setActivities([]);
+        setAssessments([]);
         setError("Please log in to access your dashboard.");
         setLoading(false);
         return;
@@ -76,31 +77,81 @@ function TherapistDashboard() {
       setError("");
 
       try {
+        const therapistId = user.uid;
+
         const childrenQuery = query(
           collection(db, "children"),
-          where("therapistId", "==", user.uid)
+          where("therapistId", "==", therapistId)
         );
 
-        const childrenSnapshot = await getDocs(childrenQuery);
+        const [childrenSnapshot, activitiesSnapshot, assessmentsSnapshot] =
+          await Promise.all([
+            getDocs(childrenQuery),
+            getDocs(
+              query(
+                collection(db, "activities"),
+                where("therapistId", "==", therapistId)
+              )
+            ),
+            getDocs(
+              query(
+                collection(db, "pronunciationAssessments"),
+                where("therapistId", "==", therapistId)
+              )
+            )
+          ]);
+
+        if (!isMounted) return;
 
         const childrenList = childrenSnapshot.docs.map((document) => ({
           id: document.id,
           ...document.data()
         }));
 
-        setChildren(childrenList);
+        const activitiesList = activitiesSnapshot.docs.map((document) => ({
+          id: document.id,
+          ...document.data()
+        }));
 
-        await fetchActivities(user.uid);
+        const assessmentsList = assessmentsSnapshot.docs.map((document) => ({
+          id: document.id,
+          ...document.data()
+        }));
+
+        assessmentsList.sort((a, b) => {
+          const dateA = a.createdAt?.toDate?.() || new Date(0);
+          const dateB = b.createdAt?.toDate?.() || new Date(0);
+          return dateB - dateA;
+        });
+
+        setChildren(childrenList);
+        setActivities(activitiesList);
+        setAssessments(assessmentsList);
       } catch (error) {
         console.error("Error fetching dashboard data:", error);
-        setError("Unable to load your dashboard information.");
+        if (isMounted) {
+          setError("Unable to load your dashboard information.");
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     });
 
-    return () => unsubscribe();
+    return () => {
+      isMounted = false;
+      unsubscribe();
+    };
   }, []);
+
+  const handleChildSelection = (childId) => {
+    setSelectedChildIds((current) =>
+      current.includes(childId)
+        ? current.filter((id) => id !== childId)
+        : [...current, childId]
+    );
+  };
 
   const handleAssignActivity = async () => {
     if (!activityTitle.trim()) {
@@ -130,18 +181,33 @@ function TherapistDashboard() {
         .filter((word) => word !== "");
 
       await Promise.all(
-        selectedChildIds.map((childId) =>
-          addDoc(collection(db, "activities"), {
+        selectedChildIds.map(async (childId) => {
+          const childSnapshot = await getDoc(
+            doc(db, "children", childId)
+          );
+
+          if (!childSnapshot.exists()) {
+            throw new Error("Child profile not found.");
+          }
+
+          const childData = childSnapshot.data();
+
+          if (childData.therapistId !== therapistId) {
+            throw new Error("This child is not assigned to you.");
+          }
+
+          await addDoc(collection(db, "activities"), {
             title: activityTitle.trim(),
             description: activityDescription.trim(),
             type: activityType,
             targetWords: targetWordsList,
             childId,
+            parentId: childData.parentId,
             therapistId,
             status: "assigned",
             createdAt: serverTimestamp()
-          })
-        )
+          });
+        })
       );
 
       await fetchActivities(therapistId);
@@ -156,9 +222,7 @@ function TherapistDashboard() {
       alert("Activity assigned successfully!");
     } catch (error) {
       console.error("Error assigning activity:", error);
-      setError(
-        "Could not assign activity. Please check your Firestore permissions."
-      );
+      setError("Could not assign activity. Please try again.");
     } finally {
       setSavingActivity(false);
     }
@@ -230,9 +294,7 @@ function TherapistDashboard() {
           </div>
         </header>
 
-        {error && !showActivityForm && (
-          <p className="error-message">{error}</p>
-        )}
+        {error && <p className="error-message">{error}</p>}
 
         <section className="therapist-stats">
           <div className="therapist-stat-card">
@@ -328,8 +390,6 @@ function TherapistDashboard() {
                   </label>
                 ))
               )}
-
-              {error && <p className="error-message">{error}</p>}
 
               <button
                 onClick={handleAssignActivity}
@@ -462,9 +522,52 @@ function TherapistDashboard() {
             )}
           </div>
         </section>
+
+        <section className="therapist-assessments" id="pronunciation-assessments">
+          <div className="therapist-section-heading">
+            <div>
+              <h2>Pronunciation Progress</h2>
+              <p>See how your learners are progressing with their speech practice.</p>
+            </div>
+          </div>
+
+          {loading ? (
+            <p>Loading pronunciation results...</p>
+          ) : assessments.length === 0 ? (
+            <p>No pronunciation assessments recorded yet.</p>
+          ) : (
+            <div className="therapist-assessment-list">
+              {assessments.map((assessment) => {
+                const child = children.find(
+                  (item) => item.id === assessment.childId
+                );
+
+                return (
+                  <div className="therapist-assessment-card" key={assessment.id}>
+                    <div>
+                      <h3>{child?.name || "Learner"}</h3>
+                      <p>Target word: {assessment.targetWord}</p>
+                      <span>
+                        {assessment.createdAt?.toDate
+                          ? assessment.createdAt.toDate().toLocaleDateString()
+                          : "Date unavailable"}
+                      </span>
+                    </div>
+
+                    <div className="assessment-score">
+                      <strong>{assessment.score}%</strong>
+                      <span>Pronunciation score</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
       </main>
     </div>
   );
 }
 
 export default TherapistDashboard;
+

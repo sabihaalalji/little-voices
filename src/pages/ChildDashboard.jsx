@@ -1,5 +1,4 @@
 
-
 import logo from "../assets/little-voices-logo.png";
 import mascot from "../assets/mascot.jpg";
 import { useState, useEffect, useRef } from "react";
@@ -85,11 +84,13 @@ function ChildDashboard() {
           return;
         }
 
-        setChild(childSnap.data());
+        const childData = childSnap.data();
+        setChild(childData);
 
         const activitiesQuery = query(
           collection(db, "activities"),
-          where("childId", "==", childId)
+          where("childId", "==", childId),
+          where("parentId", "==", childData.parentId)
         );
 
         const activitiesSnap = await getDocs(activitiesQuery);
@@ -656,3 +657,4 @@ function ChildDashboard() {
 }
 
 export default ChildDashboard;
+
