@@ -1,7 +1,8 @@
 
+
 import logo from "../assets/little-voices-logo.png";
 import mascot from "../assets/mascot.jpg";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   doc,
@@ -11,9 +12,43 @@ import {
   where,
   getDocs,
   updateDoc,
+  addDoc,
   serverTimestamp
 } from "firebase/firestore";
-import { db } from "../firebase";
+import { auth, db } from "../firebase";
+import {
+  initializePronunciada,
+  assessPronunciation
+} from "../utils/pronunciada";
+
+async function convertAudioToSamples(audioBlob) {
+  const audioContext = new AudioContext();
+
+  try {
+    const audioData = await audioBlob.arrayBuffer();
+    const decodedAudio = await audioContext.decodeAudioData(audioData);
+
+    const sampleRate = 16000;
+    const frameCount = Math.ceil(decodedAudio.duration * sampleRate);
+
+    const offlineContext = new OfflineAudioContext(
+      1,
+      frameCount,
+      sampleRate
+    );
+
+    const source = offlineContext.createBufferSource();
+    source.buffer = decodedAudio;
+    source.connect(offlineContext.destination);
+    source.start();
+
+    const resampledAudio = await offlineContext.startRendering();
+
+    return resampledAudio.getChannelData(0).slice();
+  } finally {
+    await audioContext.close();
+  }
+}
 
 function ChildDashboard() {
   const [feedback, setFeedback] = useState("I'm ready to listen!");
@@ -25,6 +60,12 @@ function ChildDashboard() {
   const [completingActivity, setCompletingActivity] = useState(false);
   const [completionMessage, setCompletionMessage] = useState("");
   const [showCelebration, setShowCelebration] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const [isScoring, setIsScoring] = useState(false);
+  const [pronunciationScore, setPronunciationScore] = useState(null);
+
+  const mediaRecorderRef = useRef(null);
+  const audioChunksRef = useRef([]);
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -102,54 +143,134 @@ function ChildDashboard() {
     window.speechSynthesis.speak(speech);
   };
 
-  const startListening = () => {
-    const SpeechRecognition =
-      window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    if (!SpeechRecognition) {
-      setFeedback(
-        "Speech recognition is not supported in this browser."
-      );
+  const startListening = async () => {
+    if (isRecording) {
+      mediaRecorderRef.current?.stop();
       return;
     }
 
-    const recognition = new SpeechRecognition();
+    if (isScoring) {
+      return;
+    }
 
-    recognition.lang = "en-US";
-    recognition.continuous = false;
-    recognition.interimResults = false;
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      setFeedback("Your browser does not support microphone recording.");
+      return;
+    }
 
-    setFeedback("I'm listening! Say " + activeTargetWord + ".");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: true
+      });
 
-    recognition.onresult = (event) => {
-      const spokenWord = event.results[0][0].transcript;
+      audioChunksRef.current = [];
 
-      const recognised = spokenWord
-        .toLowerCase()
-        .replace(/[.,!?]/g, "")
-        .trim();
+      const recorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = recorder;
 
-      if (recognised.includes(activeTargetWord.toLowerCase())) {
-        const message = `I heard ${activeTargetWord}! Amazing practice!`;
-        setFeedback(message);
-        speakFeedback(message);
-      } else {
-        const message = `I heard ${spokenWord}. Let's try ${activeTargetWord} again!`;
-        setFeedback(message);
-        speakFeedback(message);
-      }
-    };
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
+      };
 
-    recognition.onerror = () => {
-      setFeedback("I couldn't hear you. Let's try again!");
-    };
+      recorder.onstop = async () => {
+        setIsRecording(false);
+        setIsScoring(true);
+        setFeedback("Buddy is listening to your pronunciation...");
 
-    recognition.start();
+        stream.getTracks().forEach((track) => track.stop());
+
+        try {
+          const audioBlob = new Blob(audioChunksRef.current, {
+            type: recorder.mimeType
+          });
+
+          if (!audioBlob.size) {
+            throw new Error("No audio was recorded.");
+          }
+
+          const samples = await convertAudioToSamples(audioBlob);
+
+          await initializePronunciada();
+
+          const result = assessPronunciation(samples);
+
+          if (result.error) {
+            throw new Error(result.error);
+          }
+
+          const pronunciationScore = Math.round(result.prob * 100);
+
+          if (!Number.isFinite(pronunciationScore)) {
+            throw new Error("Pronunciada returned an invalid score.");
+          }
+
+          setPronunciationScore(pronunciationScore);
+
+          const message =
+            pronunciationScore >= 70
+              ? `Great practice! Your pronunciation score is ${pronunciationScore} percent!`
+              : `Good try! Your pronunciation score is ${pronunciationScore} percent. Let's practise ${activeTargetWord} again!`;
+
+          setFeedback(message);
+          speakFeedback(message);
+
+          const currentUser = auth.currentUser;
+
+          if (!currentUser) {
+            setFeedback(
+              `${message} Your score could not be saved because your session has ended.`
+            );
+            return;
+          }
+
+          try {
+            await addDoc(collection(db, "pronunciationAssessments"), {
+              childId,
+              parentId: child.parentId,
+              therapistId: child.therapistId || null,
+              activityId: selectedActivity?.id || null,
+              targetWord: activeTargetWord,
+              score: pronunciationScore,
+              createdAt: serverTimestamp()
+            });
+
+            console.log("Pronunciation assessment saved successfully.");
+          } catch (saveError) {
+            console.error("Error saving pronunciation assessment:", saveError);
+
+            setFeedback(
+              `${message} Your score was calculated but could not be saved. Please try again later.`
+            );
+          }
+        } catch (error) {
+          console.error("Pronunciation assessment error:", error);
+          setFeedback(
+            "Buddy couldn't assess that recording. Please try again!"
+          );
+        } finally {
+          setIsScoring(false);
+        }
+      };
+
+      recorder.start();
+      setIsRecording(true);
+      setFeedback(
+        `I'm listening! Say ${activeTargetWord}, then press Stop Recording.`
+      );
+    } catch (error) {
+      console.error("Microphone error:", error);
+      setFeedback(
+        "Please allow microphone access so Buddy can hear you."
+      );
+    }
   };
 
   const startActivity = (activity) => {
     setSelectedActivity(activity);
     setFeedback("I'm ready to help you practise!");
+    setPronunciationScore(null);
     setCompletionMessage("");
     setShowCelebration(false);
 
@@ -177,21 +298,21 @@ function ChildDashboard() {
         selectedActivity.id
       );
 
-    await updateDoc(activityRef, {
-  status: "completed",
-  reviewStatus: "pending",
-  completedAt: serverTimestamp(),
-  completedBy: childId,
-  updatedAt: serverTimestamp()
-});
+      await updateDoc(activityRef, {
+        status: "completed",
+        reviewStatus: "pending",
+        completedAt: serverTimestamp(),
+        completedBy: childId,
+        updatedAt: serverTimestamp()
+      });
 
       setShowCelebration(true);
 
-     const updatedActivity = {
-  ...selectedActivity,
-  status: "completed",
-  reviewStatus: "pending"
-};
+      const updatedActivity = {
+        ...selectedActivity,
+        status: "completed",
+        reviewStatus: "pending"
+      };
 
       setActivities((previousActivities) =>
         previousActivities.map((activity) =>
@@ -385,10 +506,27 @@ function ChildDashboard() {
 
               <div className="buddy-buttons">
                 <button onClick={speakWord}>Hear Example</button>
-                <button onClick={startListening}>Start Speaking</button>
+
+                <button
+                  onClick={startListening}
+                  disabled={isScoring}
+                >
+                  {isRecording
+                    ? "Stop Recording"
+                    : isScoring
+                      ? "Assessing..."
+                      : "Start Speaking"}
+                </button>
               </div>
 
               <div className="practice-feedback">{feedback}</div>
+
+              {pronunciationScore !== null && (
+                <div className="pronunciation-score">
+                  <h3>Your Pronunciation Score</h3>
+                  <p>{pronunciationScore}%</p>
+                </div>
+              )}
 
               {selectedActivity && (
                 <div className={`complete-activity ${showCelebration ? "celebrate" : ""}`}>
@@ -402,7 +540,10 @@ function ChildDashboard() {
 
                   <button
                     onClick={completeActivity}
-                    disabled={completingActivity || selectedActivity.status === "completed"}
+                    disabled={
+                      completingActivity ||
+                      selectedActivity.status === "completed"
+                    }
                   >
                     {completingActivity
                       ? "Saving your progress..."
@@ -515,4 +656,3 @@ function ChildDashboard() {
 }
 
 export default ChildDashboard;
-
