@@ -1,4 +1,5 @@
 
+
 import logo from "../assets/little-voices-logo.png";
 import { useState, useEffect } from "react";
 import {
@@ -7,7 +8,9 @@ import {
   where,
   getDocs,
   addDoc,
-  serverTimestamp
+  serverTimestamp,
+  doc,
+  updateDoc
 } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth, db } from "../firebase";
@@ -25,11 +28,18 @@ function TherapistDashboard() {
   const [targetWords, setTargetWords] = useState("");
   const [selectedChildIds, setSelectedChildIds] = useState([]);
   const [savingActivity, setSavingActivity] = useState(false);
-  const activeActivities = activities.filter(
-  (activity) => activity.status === "assigned"
-).length;
+  const [reviewingActivityId, setReviewingActivityId] = useState("");
 
-  
+  const activeActivities = activities.filter(
+    (activity) => activity.status === "assigned"
+  ).length;
+
+  const pendingReviews = activities.filter(
+    (activity) =>
+      activity.status === "completed" &&
+      activity.reviewStatus === "pending"
+  ).length;
+
   const handleChildSelection = (childId) => {
     setSelectedChildIds((current) =>
       current.includes(childId)
@@ -38,7 +48,22 @@ function TherapistDashboard() {
     );
   };
 
- 
+  const fetchActivities = async (therapistId) => {
+    const activitiesQuery = query(
+      collection(db, "activities"),
+      where("therapistId", "==", therapistId)
+    );
+
+    const activitiesSnapshot = await getDocs(activitiesQuery);
+
+    const activitiesList = activitiesSnapshot.docs.map((document) => ({
+      id: document.id,
+      ...document.data()
+    }));
+
+    setActivities(activitiesList);
+  };
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!user) {
@@ -47,36 +72,28 @@ function TherapistDashboard() {
         return;
       }
 
+      setLoading(true);
+      setError("");
+
       try {
         const childrenQuery = query(
           collection(db, "children"),
           where("therapistId", "==", user.uid)
         );
 
-        const snapshot = await getDocs(childrenQuery);
+        const childrenSnapshot = await getDocs(childrenQuery);
 
-        const childrenList = snapshot.docs.map((document) => ({
+        const childrenList = childrenSnapshot.docs.map((document) => ({
           id: document.id,
           ...document.data()
         }));
 
         setChildren(childrenList);
-        const activitiesQuery = query(
-  collection(db, "activities"),
-  where("therapistId", "==", user.uid)
-);
 
-const activitiesSnapshot = await getDocs(activitiesQuery);
-
-const activitiesList = activitiesSnapshot.docs.map((document) => ({
-  id: document.id,
-  ...document.data()
-}));
-
-setActivities(activitiesList);
+        await fetchActivities(user.uid);
       } catch (error) {
-        console.error("Error fetching children:", error);
-        setError("Unable to load assigned children.");
+        console.error("Error fetching dashboard data:", error);
+        setError("Unable to load your dashboard information.");
       } finally {
         setLoading(false);
       }
@@ -85,7 +102,6 @@ setActivities(activitiesList);
     return () => unsubscribe();
   }, []);
 
- 
   const handleAssignActivity = async () => {
     if (!activityTitle.trim()) {
       setError("Please enter an activity title.");
@@ -120,13 +136,15 @@ setActivities(activitiesList);
             description: activityDescription.trim(),
             type: activityType,
             targetWords: targetWordsList,
-            childId: childId,
-            therapistId: therapistId,
+            childId,
+            therapistId,
             status: "assigned",
             createdAt: serverTimestamp()
           })
         )
       );
+
+      await fetchActivities(therapistId);
 
       setActivityTitle("");
       setActivityDescription("");
@@ -138,9 +156,44 @@ setActivities(activitiesList);
       alert("Activity assigned successfully!");
     } catch (error) {
       console.error("Error assigning activity:", error);
-      setError("Could not assign activity. Please check your Firestore permissions.");
+      setError(
+        "Could not assign activity. Please check your Firestore permissions."
+      );
     } finally {
       setSavingActivity(false);
+    }
+  };
+
+  const handleReviewActivity = async (activityId) => {
+    const therapistId = auth.currentUser?.uid;
+
+    if (!therapistId) {
+      setError("Please log in again.");
+      return;
+    }
+
+    setReviewingActivityId(activityId);
+    setError("");
+
+    try {
+      await updateDoc(doc(db, "activities", activityId), {
+        reviewStatus: "reviewed",
+        reviewedBy: therapistId,
+        reviewedAt: serverTimestamp()
+      });
+
+      setActivities((current) =>
+        current.map((activity) =>
+          activity.id === activityId
+            ? { ...activity, reviewStatus: "reviewed" }
+            : activity
+        )
+      );
+    } catch (error) {
+      console.error("Error reviewing activity:", error);
+      setError("Unable to mark this activity as reviewed.");
+    } finally {
+      setReviewingActivityId("");
     }
   };
 
@@ -177,16 +230,20 @@ setActivities(activitiesList);
           </div>
         </header>
 
+        {error && !showActivityForm && (
+          <p className="error-message">{error}</p>
+        )}
+
         <section className="therapist-stats">
           <div className="therapist-stat-card">
             <h3>My Children</h3>
-            <p>{children.length}</p>
+            <p>{loading ? "..." : children.length}</p>
             <span>Children assigned to me</span>
           </div>
 
           <div className="therapist-stat-card">
             <h3>Active Activities</h3>
-            <p>{activeActivities}</p>
+            <p>{loading ? "..." : activeActivities}</p>
             <span>Currently assigned</span>
           </div>
 
@@ -198,7 +255,7 @@ setActivities(activitiesList);
 
           <div className="therapist-stat-card">
             <h3>Pending Reviews</h3>
-            <p>3</p>
+            <p>{loading ? "..." : pendingReviews}</p>
             <span>Progress reports to review</span>
           </div>
         </section>
@@ -255,7 +312,9 @@ setActivities(activitiesList);
 
               <h3>Assign to Children</h3>
 
-              {children.length === 0 ? (
+              {loading ? (
+                <p>Loading children...</p>
+              ) : children.length === 0 ? (
                 <p>No children have been assigned to you yet.</p>
               ) : (
                 children.map((child) => (
@@ -284,8 +343,6 @@ setActivities(activitiesList);
           <div className="therapist-children-grid">
             {loading ? (
               <p>Loading children...</p>
-            ) : error && !showActivityForm ? (
-              <p>{error}</p>
             ) : children.length === 0 ? (
               <p>No children have been assigned to you yet.</p>
             ) : (
@@ -302,48 +359,67 @@ setActivities(activitiesList);
           </div>
         </section>
 
+        <section className="therapist-activity" id="progress-reports">
+          <div className="therapist-section-heading">
+            <div>
+              <h2>Pending Reviews</h2>
+              <p>Review activities completed by your little learners.</p>
+            </div>
+          </div>
+
+          <div className="therapist-activity-list">
+            {loading ? (
+              <p>Loading reviews...</p>
+            ) : activities.filter(
+                (activity) =>
+                  activity.status === "completed" &&
+                  activity.reviewStatus === "pending"
+              ).length === 0 ? (
+              <p>No activities are waiting for review. You're all caught up!</p>
+            ) : (
+              activities
+                .filter(
+                  (activity) =>
+                    activity.status === "completed" &&
+                    activity.reviewStatus === "pending"
+                )
+                .map((activity) => {
+                  const child = children.find(
+                    (item) => item.id === activity.childId
+                  );
+
+                  return (
+                    <div className="therapist-activity-card" key={activity.id}>
+                      <div>
+                        <h3>{child?.name || "Learner"}</h3>
+                        <p>{activity.title}</p>
+                      </div>
+
+                      <button
+                        onClick={() => handleReviewActivity(activity.id)}
+                        disabled={reviewingActivityId === activity.id}
+                      >
+                        {reviewingActivityId === activity.id
+                          ? "Saving..."
+                          : "Mark as Reviewed"}
+                      </button>
+                    </div>
+                  );
+                })
+            )}
+          </div>
+        </section>
+
         <section className="therapist-sessions" id="sessions">
           <div className="therapist-section-heading">
             <div>
               <h2>Upcoming Sessions</h2>
-              <p>Stay organised with your therapy appointments.</p>
+              <p>Your scheduled therapy appointments will appear here.</p>
             </div>
-            <button>View Schedule</button>
           </div>
 
           <div className="therapist-session-list">
-            <div className="therapist-session-card">
-              <div>
-                <h3>Amara</h3>
-                <p>Speech and sound practice</p>
-              </div>
-              <div className="therapist-session-time">
-                <strong>10:00 AM</strong>
-                <span>Monday</span>
-              </div>
-            </div>
-
-            <div className="therapist-session-card">
-              <div>
-                <h3>Leo</h3>
-                <p>Word pronunciation practice</p>
-              </div>
-              <div className="therapist-session-time">
-                <strong>11:30 AM</strong>
-                <span>Monday</span>
-              </div>
-            </div>
-
-            <div className="therapist-session-card">
-              <div>
-                <h3>Mia</h3>
-                <p>Vocabulary development</p>
-              </div>
-              <div className="therapist-session-time">
-                <strong>2:00 PM</strong>
-                <span>Tuesday</span>
-              </div>
-            </div>
+            <p>No upcoming sessions scheduled yet.</p>
           </div>
         </section>
 
@@ -356,32 +432,34 @@ setActivities(activitiesList);
           </div>
 
           <div className="therapist-activity-list">
-            <div className="therapist-activity-card">
-              <div className="therapist-activity-avatar"></div>
-              <div>
-                <h3>Amara completed an activity</h3>
-                <p>Practised letter sounds · Today</p>
-              </div>
-              <span className="activity-status">Completed</span>
-            </div>
+            {loading ? (
+              <p>Loading activities...</p>
+            ) : activities.length === 0 ? (
+              <p>No activities have been assigned yet.</p>
+            ) : (
+              activities.map((activity) => {
+                const child = children.find(
+                  (item) => item.id === activity.childId
+                );
 
-            <div className="therapist-activity-card">
-              <div className="therapist-activity-avatar"></div>
-              <div>
-                <h3>Leo started a new activity</h3>
-                <p>Word pronunciation · Today</p>
-              </div>
-              <span className="activity-status">In progress</span>
-            </div>
-
-            <div className="therapist-activity-card">
-              <div className="therapist-activity-avatar"></div>
-              <div>
-                <h3>Mia completed a practice session</h3>
-                <p>Vocabulary development · Yesterday</p>
-              </div>
-              <span className="activity-status">Completed</span>
-            </div>
+                return (
+                  <div className="therapist-activity-card" key={activity.id}>
+                    <div className="therapist-activity-avatar"></div>
+                    <div>
+                      <h3>
+                        {child?.name || "Learner"}: {activity.title}
+                      </h3>
+                      <p>{activity.description || activity.type}</p>
+                    </div>
+                    <span className="activity-status">
+                      {activity.status === "completed"
+                        ? "Completed"
+                        : "Assigned"}
+                    </span>
+                  </div>
+                );
+              })
+            )}
           </div>
         </section>
       </main>
