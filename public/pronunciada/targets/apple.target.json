@@ -1,0 +1,65 @@
+
+{
+  "format": "pronunciada-target",
+  "version": 1,
+  "lang": "en",
+  "text": "Apple",
+  "warnings": [],
+  "words": [
+    {
+      "text": "Apple",
+      "char_span": [0, 5],
+      "syllables": [
+        {
+          "text": "",
+          "stress": 1,
+          "tone": null,
+          "tone_lexical": null,
+          "tone_alts": [],
+          "phones": [
+            {
+              "ipa": "æ",
+              "nucleus": true,
+              "alts": [],
+              "tense": null,
+              "length": null
+            },
+            {
+              "ipa": "p",
+              "nucleus": false,
+              "alts": [],
+              "tense": null,
+              "length": null
+            }
+          ]
+        },
+        {
+          "text": "",
+          "stress": 0,
+          "tone": null,
+          "tone_lexical": null,
+          "tone_alts": [],
+          "phones": [
+            {
+              "ipa": "ə",
+              "nucleus": true,
+              "alts": [],
+              "tense": null,
+              "length": null
+            },
+            {
+              "ipa": "l",
+              "nucleus": false,
+              "alts": [],
+              "tense": null,
+              "length": null
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "uncertain": false,
+      "oov": false
+    }
+  ]
+}

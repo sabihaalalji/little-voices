@@ -1,13 +1,37 @@
+
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>little-voices</title>
+    <title>Little Voices</title>
   </head>
+
   <body>
     <div id="root"></div>
+
+    <script src="/pronunciada/pronunciada.js"></script>
+
+    <script>
+      window.pronunciadaReady = new Promise((resolve, reject) => {
+        window.resolvePronunciada = resolve;
+        window.rejectPronunciada = reject;
+      });
+
+      var Module = {
+        locateFile: (path) => "/pronunciada/" + path,
+        onRuntimeInitialized: () => {
+          window.resolvePronunciada();
+        },
+        onAbort: (error) => {
+          window.rejectPronunciada(error);
+        },
+      };
+    </script>
+
+    <script src="/pronunciada/pronunciada-wasm-main.js"></script>
+
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
