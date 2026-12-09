@@ -3017,5 +3017,440 @@ html {
   }
 }
 
+.parent-main {
+  flex: 1;
+  min-width: 0;
+  padding: 40px;
+  background: #FFF7FA;
+  color: #542638;
+}
+
+.parent-section {
+  margin-top: 38px;
+  scroll-margin-top: 25px;
+}
+
+.parent-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.parent-section-heading h2 {
+  color: #542638;
+  font-size: 25px;
+  margin-bottom: 7px;
+}
+
+.parent-section-heading p {
+  color: #8B6877;
+  line-height: 1.6;
+}
+
+.add-child-button,
+.empty-add-button {
+  border: none;
+  border-radius: 12px;
+  padding: 13px 20px;
+  background: #9C536B;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.add-child-button:hover,
+.empty-add-button:hover {
+  background: #784052;
+  transform: translateY(-2px);
+}
+
+.form-success,
+.form-error {
+  padding: 13px 16px;
+  border-radius: 11px;
+  margin: 15px 0;
+  line-height: 1.5;
+}
+
+.form-success {
+  color: #397A50;
+  background: #EAF6ED;
+}
+
+.form-error {
+  color: #A33D4D;
+  background: #FCEBED;
+}
+
+/* Child Profile Form */
+
+.child-form-card {
+  width: 100%;
+  max-width: 650px;
+  margin: 25px 0;
+  padding: 30px;
+  background: #FFFFFF;
+  border: 1px solid #F1D6E1;
+  border-radius: 22px;
+  box-shadow: 0 10px 30px rgba(84, 38, 56, 0.07);
+}
+
+.child-form-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.child-form-eyebrow {
+  display: block;
+  color: #B46F89;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  margin-bottom: 9px;
+}
+
+.child-form-heading h3 {
+  color: #542638;
+  font-size: 23px;
+  margin-bottom: 7px;
+}
+
+.child-form-heading p {
+  color: #8B6877;
+  line-height: 1.5;
+}
+
+.child-form-close {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: #F8EAF0;
+  color: #9C536B;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.child-form-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.child-form-card form label {
+  color: #542638;
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 9px;
+}
+
+.child-form-card input,
+.child-form-card select {
+  width: 100%;
+  min-height: 47px;
+  padding: 12px 14px;
+  border: 1px solid #E8CBD7;
+  border-radius: 11px;
+  background: #FFFAFC;
+  color: #542638;
+  font: inherit;
+  outline: none;
+}
+
+.child-form-card input:focus,
+.child-form-card select:focus {
+  border-color: #C87598;
+  box-shadow: 0 0 0 3px rgba(200, 117, 152, 0.13);
+}
+
+.child-form-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.child-form-buttons button {
+  min-width: 120px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.child-form-buttons button:first-child {
+  background: #F8EAF0;
+  color: #76505F;
+}
+
+.child-form-buttons button:last-child {
+  background: #9C536B;
+  color: #FFFFFF;
+}
+
+.child-form-buttons button:hover {
+  opacity: 0.85;
+}
+
+.child-form-buttons button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Empty State */
+
+.children-empty,
+.parent-progress-placeholder {
+  padding: 45px 25px;
+  text-align: center;
+  background: #FFFFFF;
+  border: 1px solid #F1D6E1;
+  border-radius: 20px;
+}
+
+.empty-icon {
+  color: #C87598;
+  font-size: 38px;
+  margin-bottom: 12px;
+}
+
+.children-empty h3,
+.parent-progress-placeholder h3 {
+  color: #542638;
+  font-size: 20px;
+  margin-bottom: 9px;
+}
+
+.children-empty p,
+.parent-progress-placeholder p {
+  max-width: 470px;
+  margin: 0 auto 20px;
+  color: #8B6877;
+  line-height: 1.7;
+}
+
+/* Child Profile Cards */
+
+.children-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 22px;
+  margin-top: 25px;
+}
+
+.child-profile-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 25px;
+  background: #FFFFFF;
+  border: 1px solid #F1D6E1;
+  border-radius: 20px;
+  box-shadow: 0 7px 22px rgba(84, 38, 56, 0.06);
+}
+
+.child-profile-avatar {
+  display: grid;
+  place-items: center;
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  background: #F8EAF0;
+  color: #B46F89;
+  font-size: 27px;
+  margin-bottom: 13px;
+}
+
+.child-profile-card h3 {
+  color: #542638;
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+
+.child-profile-card > p {
+  color: #76505F;
+  font-size: 14px;
+  margin: 5px 0;
+  line-height: 1.5;
+}
+
+.child-therapist-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  padding: 13px;
+  margin: 14px 0;
+  border-radius: 11px;
+  background: #FFF5F8;
+  color: #76505F;
+  font-size: 13px;
+}
+
+.child-therapist-info span {
+  color: #9C536B;
+}
+
+.therapist-select-label {
+  color: #542638;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+
+.child-profile-card select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid #E8CBD7;
+  border-radius: 10px;
+  background: #FFFAFC;
+  color: #542638;
+  font: inherit;
+}
+
+.child-profile-card button {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.assign-therapist-button {
+  background: #9C536B;
+  color: #FFFFFF;
+}
+
+.enter-child-button {
+  background: #F8EAF0;
+  color: #9C536B;
+}
+
+.child-profile-card button:hover {
+  opacity: 0.85;
+}
+
+.child-profile-card button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Progress Cards */
+
+.parent-progress-list {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  margin-top: 25px;
+}
+
+.parent-progress-card {
+  padding: 28px;
+  border: 1px solid #F1D6E1;
+  border-radius: 22px;
+  background: #FFFFFF;
+  box-shadow: 0 7px 22px rgba(84, 38, 56, 0.06);
+}
+
+.parent-progress-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.parent-progress-card-heading h3 {
+  color: #542638;
+  font-size: 21px;
+  margin-bottom: 6px;
+}
+
+.parent-progress-card-heading p {
+  color: #8B6877;
+  line-height: 1.6;
+}
+
+.parent-progress-age {
+  padding: 8px 13px;
+  border-radius: 20px;
+  background: #F8EAF0;
+  color: #9C536B;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.parent-progress-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin: 25px 0;
+}
+
+.parent-progress-stats > div {
+  padding: 20px;
+  border-radius: 15px;
+  background: #FFF5F8;
+}
+
+.parent-progress-stats strong {
+  display: block;
+  color: #9C536B;
+  font-size: 27px;
+  margin-bottom: 6px;
+}
+
+.parent-progress-stats span {
+  color: #76505F;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.parent-progress-detail-grid {
+  display: grid;
+  grid
+
+  .admin-dashboard .dashboard-sidebar--green {
+  background: #E1F0E4 !important;
+  background-image: none !important;
+}
+
+.admin-dashboard .dashboard-sidebar--green .dashboard-sidebar-nav a {
+  color: #456B50 !important;
+  background: transparent !important;
+}
+
+.admin-dashboard .dashboard-sidebar--green .dashboard-sidebar-nav a:hover,
+.admin-dashboard .dashboard-sidebar--green .dashboard-sidebar-nav a.active {
+  background: #FFFFFF !important;
+  color: #356343 !important;
+}
+
+.admin-dashboard .dashboard-sidebar--green .dashboard-sidebar-bottom p {
+  color: #456B50 !important;
+}
+
+.admin-dashboard .dashboard-sidebar--green .dashboard-sidebar-bottom button {
+  background: #FFFFFF !important;
+  color: #356343 !important;
+}
+
 
 

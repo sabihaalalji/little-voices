@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import {
   collection,
@@ -8,10 +7,14 @@ import {
   setDoc,
   deleteDoc
 } from "firebase/firestore";
-import { db } from "../firebase";
-import logo from "../assets/little-voices-logo.png";
+import { signOut } from "firebase/auth";
+import { useNavigate } from "react-router-dom";
+import { auth, db } from "../firebase";
+import DashboardSidebar from "../components/DashboardSidebar";
 
 function AdminDashboard() {
+  const navigate = useNavigate();
+
   const [therapists, setTherapists] = useState([]);
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState("");
@@ -30,7 +33,6 @@ function AdminDashboard() {
           .filter((user) => user.role === "therapist");
 
         setTherapists(therapistList);
-
       } catch (error) {
         console.error("Error fetching therapists:", error);
         setError("Could not load therapist applications.");
@@ -73,7 +75,6 @@ function AdminDashboard() {
             : therapist
         )
       );
-
     } catch (error) {
       console.error("Error updating therapist:", error);
       setError("Could not update therapist status. Please try again.");
@@ -82,22 +83,26 @@ function AdminDashboard() {
     }
   }
 
+  async function handleLogout() {
+    await signOut(auth);
+    navigate("/login");
+  }
+
   return (
     <div className="admin-dashboard">
-      <aside className="admin-sidebar">
-        <img src={logo} alt="Little Voices logo" />
-        <h2>Little Voices</h2>
-        <p>ADMIN SPACE</p>
-
-        <nav>
-          <a href="#overview">Overview</a>
-          <a href="#therapists">Therapists</a>
-          <a href="#parents">Parents</a>
-        </nav>
-      </aside>
+      <DashboardSidebar
+        theme="green"
+        links={[
+          { label: "Overview", href: "#overview" },
+          { label: "Therapists", href: "#therapists" }
+        ]}
+        bottomText="Admin Space"
+        buttonLabel="Logout"
+        onButtonClick={handleLogout}
+      />
 
       <main className="admin-main">
-        <header>
+        <header id="overview">
           <h1>Admin Dashboard</h1>
           <p>Manage your Little Voices platform.</p>
         </header>
