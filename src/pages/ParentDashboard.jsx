@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from "react";
+import DashboardSidebar from "../components/DashboardSidebar";
 import {
   addDoc,
   collection,
@@ -14,7 +15,7 @@ import {
 import { auth, db } from "../firebase";
 import { signOut, onAuthStateChanged } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
-import logo from "../assets/little-voices-logo.png";
+
 
 function ParentDashboard() {
   const [showForm, setShowForm] = useState(false);
@@ -212,22 +213,18 @@ function ParentDashboard() {
 
   return (
     <div className="parent-dashboard">
-      <aside className="parent-sidebar">
-        <div className="parent-brand">
-          <img src={logo} alt="Little Voices logo" />
-        </div>
-
-        <nav className="parent-nav">
-          <a href="#overview" className="active">Overview</a>
-          <a href="#children">My Children</a>
-          <a href="#progress">Progress</a>
-          <a href="#settings">Settings</a>
-        </nav>
-
-        <div className="parent-sidebar-bottom">
-          <button onClick={handleLogout}>Logout</button>
-        </div>
-      </aside>
+      <DashboardSidebar
+  theme="pink"
+  links={[
+    { label: "Overview", href: "#overview" },
+    { label: "My Children", href: "#children" },
+    { label: "Progress", href: "#progress" },
+    { label: "Settings", href: "#settings" }
+  ]}
+  bottomText="Parent Space"
+  buttonLabel="Logout"
+  onButtonClick={handleLogout}
+/>
 
       <main className="parent-main">
         {success && (

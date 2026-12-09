@@ -1,7 +1,6 @@
-
-
-import logo from "../assets/little-voices-logo.png";
+import DashboardSidebar from "../components/DashboardSidebar";
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   collection,
   query,
@@ -13,10 +12,187 @@ import {
   doc,
   updateDoc
 } from "firebase/firestore";
-import { onAuthStateChanged } from "firebase/auth";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth, db } from "../firebase";
 
+function ProgressChart({ child, assessments }) {
+  const childAssessments = assessments
+    .filter(
+      (assessment) =>
+        assessment.childId === child.id &&
+        Number.isFinite(Number(assessment.score)) &&
+        assessment.createdAt?.toDate
+    )
+    .sort(
+      (a, b) =>
+        a.createdAt.toDate() - b.createdAt.toDate()
+    )
+    .slice(-8);
+
+  if (childAssessments.length === 0) {
+    return (
+      <div className="therapist-progress-chart" id={`progress-${child.id}`}>
+        <h3>{child.name}'s Pronunciation Progress</h3>
+        <p>No pronunciation scores recorded yet.</p>
+      </div>
+    );
+  }
+
+  const width = 700;
+  const height = 280;
+  const left = 45;
+  const right = 25;
+  const top = 25;
+  const bottom = 65;
+  const chartWidth = width - left - right;
+  const chartHeight = height - top - bottom;
+
+  const points = childAssessments.map((assessment, index) => {
+    const score = Math.min(
+      100,
+      Math.max(0, Number(assessment.score))
+    );
+
+    const x =
+      childAssessments.length === 1
+        ? left + chartWidth / 2
+        : left + (index / (childAssessments.length - 1)) * chartWidth;
+
+    const y = top + ((100 - score) / 100) * chartHeight;
+
+    return {
+      x,
+      y,
+      score,
+      date: assessment.createdAt.toDate(),
+      targetWord: assessment.targetWord || "Practice"
+    };
+  });
+
+  const linePoints = points
+    .map((point) => `${point.x},${point.y}`)
+    .join(" ");
+
+  const gridValues = [0, 25, 50, 75, 100];
+
+  return (
+    <div
+      className="therapist-progress-chart"
+      id={`progress-${child.id}`}
+    >
+      <div className="therapist-section-heading">
+        <div>
+          <h3>{child.name}'s Pronunciation Progress</h3>
+          <p>Latest {childAssessments.length} recorded assessments</p>
+        </div>
+      </div>
+
+      <div className="progress-chart-wrapper">
+        <svg
+          className="progress-chart-svg"
+          viewBox={`0 0 ${width} ${height}`}
+          role="img"
+          aria-label={`${child.name}'s pronunciation scores over time`}
+        >
+          {gridValues.map((value) => {
+            const y = top + ((100 - value) / 100) * chartHeight;
+
+            return (
+              <g key={value}>
+                <line
+                  x1={left}
+                  y1={y}
+                  x2={width - right}
+                  y2={y}
+                  stroke="currentColor"
+                  opacity="0.15"
+                  strokeDasharray="4 5"
+                />
+                <text
+                  x={left - 10}
+                  y={y + 4}
+                  textAnchor="end"
+                  fontSize="12"
+                  fill="currentColor"
+                >
+                  {value}%
+                </text>
+              </g>
+            );
+          })}
+
+          {points.length > 1 && (
+            <polyline
+              points={linePoints}
+              fill="none"
+              stroke="#9270C5"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          )}
+
+          {points.map((point, index) => (
+            <g key={`${point.date.toISOString()}-${index}`}>
+              <circle
+                cx={point.x}
+                cy={point.y}
+                r="6"
+                fill="#9270C5"
+                stroke="white"
+                strokeWidth="2"
+              >
+                <title>
+                  {point.targetWord}: {point.score}%
+                </title>
+              </circle>
+
+              <text
+                x={point.x}
+                y={point.y - 13}
+                textAnchor="middle"
+                fontSize="12"
+                fontWeight="600"
+                fill="currentColor"
+              >
+                {point.score}%
+              </text>
+
+              <text
+                x={point.x}
+                y={height - 35}
+                textAnchor="middle"
+                fontSize="11"
+                fill="currentColor"
+              >
+                {point.date.toLocaleDateString("en-GB", {
+                  day: "numeric",
+                  month: "short"
+                })}
+              </text>
+
+              <text
+                x={point.x}
+                y={height - 15}
+                textAnchor="middle"
+                fontSize="10"
+                fill="currentColor"
+              >
+                {point.targetWord.length > 10
+                  ? `${point.targetWord.slice(0, 9)}…`
+                  : point.targetWord}
+              </text>
+            </g>
+          ))}
+        </svg>
+      </div>
+    </div>
+  );
+}
+
 function TherapistDashboard() {
+  const navigate = useNavigate();
+
   const [assessments, setAssessments] = useState([]);
   const [children, setChildren] = useState([]);
   const [activities, setActivities] = useState([]);
@@ -129,6 +305,7 @@ function TherapistDashboard() {
         setAssessments(assessmentsList);
       } catch (error) {
         console.error("Error fetching dashboard data:", error);
+
         if (isMounted) {
           setError("Unable to load your dashboard information.");
         }
@@ -249,7 +426,11 @@ function TherapistDashboard() {
       setActivities((current) =>
         current.map((activity) =>
           activity.id === activityId
-            ? { ...activity, reviewStatus: "reviewed" }
+            ? {
+                ...activity,
+                reviewStatus: "reviewed",
+                reviewedBy: therapistId
+              }
             : activity
         )
       );
@@ -261,31 +442,45 @@ function TherapistDashboard() {
     }
   };
 
+  const handleLogout = async (event) => {
+    event.preventDefault();
+
+    try {
+      await signOut(auth);
+      navigate("/login");
+    } catch (error) {
+      console.error("Error logging out:", error);
+      setError("Unable to log out. Please try again.");
+    }
+  };
+
+  const scrollToSection = (event, sectionId) => {
+    event.preventDefault();
+
+    document.getElementById(sectionId)?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  };
+
   return (
     <div className="therapist-dashboard">
-      <aside className="therapist-sidebar">
-        <div className="therapist-logo">
-          <img src={logo} alt="Little Voices logo" />
-          <div>
-            <h2>Little Voices</h2>
-            <p>THERAPIST SPACE</p>
-          </div>
-        </div>
-
-        <nav className="therapist-nav">
-          <ul className="therapist-nav-links">
-            <li><a href="#overview">Overview</a></li>
-            <li><a href="#children">My Children</a></li>
-            <li><a href="#activities">Activities</a></li>
-            <li><a href="#progress-reports">Progress Reports</a></li>
-            <li><a href="#sessions">Sessions</a></li>
-            <li><a href="#messages">Messages</a></li>
-            <li><a href="#profile">My Profile</a></li>
-            <li><a href="#log-out">Logout</a></li>
-          </ul>
-        </nav>
-      </aside>
-
+      <DashboardSidebar
+  theme="lavender"
+  links={[
+    { label: "Overview", href: "#overview" },
+    { label: "My Children", href: "#children" },
+    { label: "Activities", href: "#activities" },
+    { label: "Pending Reviews", href: "#progress-reports" },
+    {
+      label: "Pronunciation Progress",
+      href: "#pronunciation-progress"
+    }
+  ]}
+  bottomText="Therapist Space"
+  buttonLabel="Logout"
+  onButtonClick={handleLogout}
+/>
       <main className="therapist-main">
         <header className="therapist-header" id="overview">
           <div>
@@ -307,12 +502,6 @@ function TherapistDashboard() {
             <h3>Active Activities</h3>
             <p>{loading ? "..." : activeActivities}</p>
             <span>Currently assigned</span>
-          </div>
-
-          <div className="therapist-stat-card">
-            <h3>Sessions This Week</h3>
-            <p>0</p>
-            <span>Therapy sessions</span>
           </div>
 
           <div className="therapist-stat-card">
@@ -412,7 +601,18 @@ function TherapistDashboard() {
                   <h3>{child.name}</h3>
                   <p>Age {child.age}</p>
                   <span>Daily goal: {child.dailyGoal} minutes</span>
-                  <button>View Progress</button>
+                  <button
+                    onClick={() =>
+                      document
+                        .getElementById(`progress-${child.id}`)
+                        ?.scrollIntoView({
+                          behavior: "smooth",
+                          block: "start"
+                        })
+                    }
+                  >
+                    View Progress
+                  </button>
                 </div>
               ))
             )}
@@ -470,19 +670,6 @@ function TherapistDashboard() {
           </div>
         </section>
 
-        <section className="therapist-sessions" id="sessions">
-          <div className="therapist-section-heading">
-            <div>
-              <h2>Upcoming Sessions</h2>
-              <p>Your scheduled therapy appointments will appear here.</p>
-            </div>
-          </div>
-
-          <div className="therapist-session-list">
-            <p>No upcoming sessions scheduled yet.</p>
-          </div>
-        </section>
-
         <section className="therapist-activity" id="activities">
           <div className="therapist-section-heading">
             <div>
@@ -523,11 +710,16 @@ function TherapistDashboard() {
           </div>
         </section>
 
-        <section className="therapist-assessments" id="pronunciation-assessments">
+        <section
+          className="therapist-assessments"
+          id="pronunciation-progress"
+        >
           <div className="therapist-section-heading">
             <div>
               <h2>Pronunciation Progress</h2>
-              <p>See how your learners are progressing with their speech practice.</p>
+              <p>
+                Follow each learner's recorded pronunciation scores over time.
+              </p>
             </div>
           </div>
 
@@ -535,32 +727,17 @@ function TherapistDashboard() {
             <p>Loading pronunciation results...</p>
           ) : assessments.length === 0 ? (
             <p>No pronunciation assessments recorded yet.</p>
+          ) : children.length === 0 ? (
+            <p>No children are available to display progress for.</p>
           ) : (
-            <div className="therapist-assessment-list">
-              {assessments.map((assessment) => {
-                const child = children.find(
-                  (item) => item.id === assessment.childId
-                );
-
-                return (
-                  <div className="therapist-assessment-card" key={assessment.id}>
-                    <div>
-                      <h3>{child?.name || "Learner"}</h3>
-                      <p>Target word: {assessment.targetWord}</p>
-                      <span>
-                        {assessment.createdAt?.toDate
-                          ? assessment.createdAt.toDate().toLocaleDateString()
-                          : "Date unavailable"}
-                      </span>
-                    </div>
-
-                    <div className="assessment-score">
-                      <strong>{assessment.score}%</strong>
-                      <span>Pronunciation score</span>
-                    </div>
-                  </div>
-                );
-              })}
+            <div className="therapist-progress-charts">
+              {children.map((child) => (
+                <ProgressChart
+                  key={child.id}
+                  child={child}
+                  assessments={assessments}
+                />
+              ))}
             </div>
           )}
         </section>
@@ -570,4 +747,6 @@ function TherapistDashboard() {
 }
 
 export default TherapistDashboard;
+
+
 

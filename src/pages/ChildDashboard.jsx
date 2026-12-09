@@ -1,8 +1,9 @@
-
-import logo from "../assets/little-voices-logo.png";
+import DashboardSidebar from "../components/DashboardSidebar";
 import mascot from "../assets/mascot.jpg";
 import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+
+
 import {
   doc,
   getDoc,
@@ -195,7 +196,10 @@ function ChildDashboard() {
 
           await initializePronunciada();
 
-          const result = assessPronunciation(samples);
+          const result = assessPronunciation(
+  samples,
+  activeTargetWord
+);
 
           if (result.error) {
             throw new Error(result.error);
@@ -370,32 +374,21 @@ function ChildDashboard() {
 
   return (
     <div className="child-dashboard">
-      <aside className="child-sidebar">
-        <div className="sidebar-top">
-          <div className="sidebar-brand">
-            <img src={logo} alt="Little Voices" />
-            <span>Little Voices</span>
-          </div>
-
-          <nav>
-            <ul>
-              <li><a href="#dashboard">My Dashboard</a></li>
-              <li><a href="#activities">My Activities</a></li>
-              <li><a href="#speech-practice">Speech Practice</a></li>
-              <li><a href="#progress">My Progress</a></li>
-              <li><a href="#rewards">My Rewards</a></li>
-              <li><a href="#profile">My Profile</a></li>
-            </ul>
-          </nav>
-        </div>
-
-        <div className="sidebar-bottom">
-          <p>{child.name}</p>
-          <button onClick={() => navigate("/parent-dashboard")}>
-            Exit My Space
-          </button>
-        </div>
-      </aside>
+      
+<DashboardSidebar
+  theme="blue"
+  links={[
+    { label: "My Dashboard", href: "#dashboard" },
+    { label: "My Activities", href: "#activities" },
+    { label: "Speech Practice", href: "#speech-practice" },
+    { label: "My Progress", href: "#progress" },
+    { label: "My Rewards", href: "#rewards" },
+    { label: "My Profile", href: "#profile" }
+  ]}
+  bottomText={child.name}
+  buttonLabel="Exit My Space"
+  onButtonClick={() => navigate("/parent-dashboard")}
+/>
 
       <main className="child-main">
         <section className="child-intro" id="dashboard">
