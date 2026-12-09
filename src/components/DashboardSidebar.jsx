@@ -20,18 +20,29 @@ function DashboardSidebar({
           <img src={logo} alt="Little Voices logo" />
         </div>
 
-        <nav className="dashboard-sidebar-nav">
-          {links.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className={activeLink === link.href ? "active" : ""}
-              onClick={() => setActiveLink(link.href)}
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
+       <nav className="dashboard-sidebar-nav">
+  {links.map((link) => (
+    <a
+      key={link.href}
+      href={link.href}
+      className={activeLink === link.href ? "active" : ""}
+      onClick={(event) => {
+        event.preventDefault();
+        setActiveLink(link.href);
+
+        const section = document.getElementById(
+          link.href.substring(1)
+        );
+
+        section?.scrollIntoView({
+          behavior: "smooth"
+        });
+      }}
+    >
+      {link.label}
+    </a>
+  ))}
+</nav>
       </div>
 
       <div className="dashboard-sidebar-bottom">

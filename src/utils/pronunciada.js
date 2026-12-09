@@ -13,7 +13,7 @@ const phonemeMap = {
   NG: "ŋ", P: "p", R: "ɹ", S: "s",
   SH: "ʃ", T: "t", TH: "θ", V: "v",
   W: "w", Y: "j", Z: "z", ZH: "ʒ",
-  EL: "ɫ"
+ EL: "l"
 };
 
 const vowels = new Set([

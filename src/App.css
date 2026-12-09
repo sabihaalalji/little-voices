@@ -3425,16 +3425,30 @@ html {
 
 .parent-progress-detail-grid {
   display: grid;
-  grid
+  grid-template-columns: 1.5fr 1fr;
+  gap: 20px;
+}
 
-  .admin-dashboard .dashboard-sidebar--green {
-  background: #E1F0E4 !important;
+.admin-dashboard .admin-main {
+  margin-left: 0;
+  background: #FAFCFA;
+}
+
+.admin-dashboard .admin-main header {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 1px solid #E4EEE6;
+  box-shadow: 0 5px 20px rgba(53, 99, 67, 0.05);
+}
+
+.admin-dashboard .dashboard-sidebar.dashboard-sidebar--green {
+  background: #E2F0E5 !important;
   background-image: none !important;
 }
 
 .admin-dashboard .dashboard-sidebar--green .dashboard-sidebar-nav a {
   color: #456B50 !important;
-  background: transparent !important;
+  background: transparent;
 }
 
 .admin-dashboard .dashboard-sidebar--green .dashboard-sidebar-nav a:hover,
@@ -3451,6 +3465,3 @@ html {
   background: #FFFFFF !important;
   color: #356343 !important;
 }
-
-
-
