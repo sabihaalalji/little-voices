@@ -2,7 +2,7 @@
 import DashboardSidebar from "../components/DashboardSidebar";
 import mascot from "../assets/mascot.jpg";
 import { useState, useEffect, useRef } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 
 import {
   doc,
@@ -69,9 +69,8 @@ function ChildDashboard() {
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
 
-  const location = useLocation();
-  const navigate = useNavigate();
-  const childId = location.state?.childId;
+  const { childId } = useParams();
+const navigate = useNavigate();
 
   useEffect(() => {
     const fetchChildData = async () => {

@@ -863,11 +863,9 @@ function ParentDashboard() {
 
                         <button
                           className="enter-child-button"
-                          onClick={() =>
-                            navigate("/child-dashboard", {
-                              state: { childId: child.id }
-                            })
-                          }
+                         onClick={() =>
+  navigate(`/child-dashboard/${child.id}`)
+}
                         >
                           Enter Child Space
                         </button>
