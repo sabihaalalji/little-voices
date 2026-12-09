@@ -9,10 +9,14 @@ import ChildDashboard from "./pages/ChildDashboard";
 import ParentDashboard from "./pages/ParentDashboard";
 import TherapistDashboard from "./pages/TherapistDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
+import ThemeToggle from "./components/ThemeToggle";
 
 function App() {
   return (
     <ThemeProvider>
+     
+
+
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />

@@ -5,6 +5,7 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from "../firebase";
 
+
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -91,6 +92,7 @@ function Login() {
 
   return (
     <div className="auth-page">
+     
       <div className="auth-card">
         <Link to="/" className="auth-back">
           Back to Home

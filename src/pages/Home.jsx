@@ -2,8 +2,8 @@
 
 import { Link } from "react-router-dom";
 import { useState } from "react";
-
 import ThemeToggle from "../components/ThemeToggle";
+
 
 import logo from "../assets/little-voices-logo.png";
 import heroImg from "../assets/hero-img.jpg";
@@ -16,49 +16,41 @@ function Home() {
 
   return (
     <>
-      <nav className="navbar">
-        <img src={logo} alt="Little Voices" className="logo" />
+     <nav className="navbar">
+  <img src={logo} alt="Little Voices" className="logo" />
 
-        <button
-          className="menu-toggle"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle navigation"
-          aria-expanded={menuOpen}
-        >
-          {menuOpen ? "✕" : "☰"}
-        </button>
+  <button
+    className="menu-toggle"
+    onClick={() => setMenuOpen(!menuOpen)}
+    aria-label="Toggle navigation"
+    aria-expanded={menuOpen}
+  >
+    {menuOpen ? "✕" : "☰"}
+  </button>
 
-        <div className={`nav-menu ${menuOpen ? "open" : ""}`}>
-          <ul>
-            <li>
-              <a href="#home" onClick={() => setMenuOpen(false)}>
-                Home
-              </a>
-            </li>
-            <li>
-              <a href="#how-it-works" onClick={() => setMenuOpen(false)}>
-                How It Works
-              </a>
-            </li>
-            <li>
-              <a href="#our-spaces" onClick={() => setMenuOpen(false)}>
-                Our Spaces
-              </a>
-            </li>
-            <li>
-              <a href="#about" onClick={() => setMenuOpen(false)}>
-                About
-              </a>
-            </li>
-          </ul>
+  <div className={`nav-menu ${menuOpen ? "open" : ""}`}>
+    <ul>
+      <li>
+        <a href="#home" onClick={() => setMenuOpen(false)}>Home</a>
+      </li>
+      <li>
+        <a href="#how-it-works" onClick={() => setMenuOpen(false)}>How It Works</a>
+      </li>
+      <li>
+        <a href="#our-spaces" onClick={() => setMenuOpen(false)}>Our Spaces</a>
+      </li>
+      <li>
+        <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
+      </li>
+    </ul>
 
-          <div className="nav-buttons">
-            <ThemeToggle />
-            <Link to="/login">Login</Link>
-            <Link to="/register">Get Started</Link>
-          </div>
-        </div>
-      </nav>
+    <div className="nav-buttons">
+      <ThemeToggle />
+      <Link to="/login" onClick={() => setMenuOpen(false)}>Login</Link>
+      <Link to="/register" onClick={() => setMenuOpen(false)}>Get Started</Link>
+    </div>
+  </div>
+</nav>
 
       <section className="hero" id="home">
         <div className="hero-content">

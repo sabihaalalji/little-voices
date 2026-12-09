@@ -2,6 +2,7 @@
 import logo from "../assets/little-voices-logo.png";
 import { useState } from "react";
 
+
 function DashboardSidebar({
   links,
   theme = "pink",
@@ -45,13 +46,15 @@ function DashboardSidebar({
 </nav>
       </div>
 
-      <div className="dashboard-sidebar-bottom">
-        {bottomText && <p>{bottomText}</p>}
+     <div className="dashboard-sidebar-bottom">
 
-        <button onClick={onButtonClick}>
-          {buttonLabel}
-        </button>
-      </div>
+
+  {bottomText && <p>{bottomText}</p>}
+
+  <button onClick={onButtonClick}>
+    {buttonLabel}
+  </button>
+</div>
     </aside>
   );
 }
