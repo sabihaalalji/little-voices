@@ -1,8 +1,8 @@
+
 import DashboardSidebar from "../components/DashboardSidebar";
 import mascot from "../assets/mascot.jpg";
 import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-
 
 import {
   doc,
@@ -15,7 +15,9 @@ import {
   addDoc,
   serverTimestamp
 } from "firebase/firestore";
+
 import { auth, db } from "../firebase";
+
 import {
   initializePronunciada,
   assessPronunciation
@@ -197,9 +199,9 @@ function ChildDashboard() {
           await initializePronunciada();
 
           const result = assessPronunciation(
-  samples,
-  activeTargetWord
-);
+            samples,
+            activeTargetWord
+          );
 
           if (result.error) {
             throw new Error(result.error);
@@ -243,7 +245,10 @@ function ChildDashboard() {
 
             console.log("Pronunciation assessment saved successfully.");
           } catch (saveError) {
-            console.error("Error saving pronunciation assessment:", saveError);
+            console.error(
+              "Error saving pronunciation assessment:",
+              saveError
+            );
 
             setFeedback(
               `${message} Your score was calculated but could not be saved. Please try again later.`
@@ -261,6 +266,7 @@ function ChildDashboard() {
 
       recorder.start();
       setIsRecording(true);
+
       setFeedback(
         `I'm listening! Say ${activeTargetWord}, then press Stop Recording.`
       );
@@ -374,23 +380,26 @@ function ChildDashboard() {
 
   return (
     <div className="child-dashboard">
-      
-<DashboardSidebar
-  theme="blue"
-  links={[
-    { label: "My Dashboard", href: "#dashboard" },
-    { label: "My Activities", href: "#activities" },
-    { label: "Speech Practice", href: "#speech-practice" },
-    { label: "My Progress", href: "#progress" },
-    { label: "My Rewards", href: "#rewards" },
-    { label: "My Profile", href: "#profile" }
-  ]}
-  bottomText={child.name}
-  buttonLabel="Exit My Space"
-  onButtonClick={() => navigate("/parent-dashboard")}
-/>
+
+      <DashboardSidebar
+        theme="blue"
+        links={[
+          { label: "My Dashboard", href: "#dashboard" },
+          { label: "My Activities", href: "#activities" },
+          { label: "Speech Practice", href: "#speech-practice" },
+          { label: "Play & Learn", href: "#games" },
+          { label: "My Progress", href: "#progress" },
+          { label: "My Rewards", href: "#rewards" },
+          { label: "My Profile", href: "#profile" }
+        ]}
+        bottomText={child.name}
+        buttonLabel="Exit My Space"
+        onButtonClick={() => navigate("/parent-dashboard")}
+      />
 
       <main className="child-main">
+
+        {/* DASHBOARD INTRO */}
         <section className="child-intro" id="dashboard">
           <div className="child-greet">
             <h1>Hello, {child.name}!</h1>
@@ -408,6 +417,7 @@ function ChildDashboard() {
           </div>
         </section>
 
+        {/* MY ACTIVITIES */}
         <section className="child-section" id="activities">
           <h2>My Activities</h2>
           <p>Let's complete your fun activities!</p>
@@ -425,7 +435,6 @@ function ChildDashboard() {
               {activities.map((activity) => (
                 <div className="activity-card" key={activity.id}>
                   <h3>{activity.title}</h3>
-
                   <p>{activity.description}</p>
 
                   <p>
@@ -457,12 +466,14 @@ function ChildDashboard() {
           )}
         </section>
 
+        {/* SPEECH BUDDY */}
         <section className="child-section" id="speech-practice">
           <div className="speech-heading">
             <div>
               <h2>Speech Buddy AI</h2>
               <p>Your personal speech practice companion!</p>
             </div>
+
             <span className="ai-label">SPEECH PRACTICE</span>
           </div>
 
@@ -499,7 +510,9 @@ function ChildDashboard() {
               </p>
 
               <div className="buddy-buttons">
-                <button onClick={speakWord}>Hear Example</button>
+                <button onClick={speakWord}>
+                  Hear Example
+                </button>
 
                 <button
                   onClick={startListening}
@@ -513,7 +526,9 @@ function ChildDashboard() {
                 </button>
               </div>
 
-              <div className="practice-feedback">{feedback}</div>
+              <div className="practice-feedback">
+                {feedback}
+              </div>
 
               {pronunciationScore !== null && (
                 <div className="pronunciation-score">
@@ -523,9 +538,16 @@ function ChildDashboard() {
               )}
 
               {selectedActivity && (
-                <div className={`complete-activity ${showCelebration ? "celebrate" : ""}`}>
+                <div
+                  className={`complete-activity ${
+                    showCelebration ? "celebrate" : ""
+                  }`}
+                >
                   {showCelebration && (
-                    <div className="celebration-stars" aria-hidden="true">
+                    <div
+                      className="celebration-stars"
+                      aria-hidden="true"
+                    >
                       {Array.from({ length: 16 }).map((_, index) => (
                         <span key={index}>★</span>
                       ))}
@@ -559,6 +581,85 @@ function ChildDashboard() {
           </div>
         </section>
 
+        {/* PLAY & LEARN */}
+        <section className="child-section" id="games">
+          <div className="child-section-heading">
+            <h2>Play & Learn 🎮</h2>
+            <p>Choose a game and have fun practising!</p>
+          </div>
+
+          <div className="child-games-grid">
+
+            <div className="child-game-card">
+              <h3>Word Matching</h3>
+              <div className="child-game-frame">
+                <iframe
+                  src="https://wordwall.net/embed/5017e4fd222b413eaed96a583be928bf?themeId=1&templateId=46&fontStackId=0"
+                  title="Word Matching"
+                  allowFullScreen
+                />
+              </div>
+            </div>
+
+            <div className="child-game-card">
+              <h3>Game 2</h3>
+              <div className="child-game-frame">
+                <iframe
+                  src="https://wordwall.net/embed/63646abc7dcd490f869370dce5cc052a?themeId=1&templateId=3&fontStackId=0"
+                  title="Wordwall Game 2"
+                  allowFullScreen
+                />
+              </div>
+            </div>
+
+            <div className="child-game-card">
+              <h3>Game 3</h3>
+              <div className="child-game-frame">
+                <iframe
+                  src="https://wordwall.net/embed/77c5b572f8694a4581af01bfe3c88a47?themeId=1&templateId=5&fontStackId=0"
+                  title="Wordwall Game 3"
+                  allowFullScreen
+                />
+              </div>
+            </div>
+
+            <div className="child-game-card">
+              <h3>Game 4</h3>
+              <div className="child-game-frame">
+                <iframe
+                  src="https://wordwall.net/embed/3329f369ec134459b0385145fa6def1c?themeId=21&templateId=69&fontStackId=0"
+                  title="Wordwall Game 4"
+                  allowFullScreen
+                />
+              </div>
+            </div>
+
+            <div className="child-game-card">
+              <h3>Game 5</h3>
+              <div className="child-game-frame">
+                <iframe
+                  src="https://wordwall.net/embed/fd723eff58d546c89813a845597a3411?themeId=1&templateId=8&fontStackId=0"
+                  title="Wordwall Game 5"
+                  allowFullScreen
+                />
+              </div>
+            </div>
+
+            <div className="child-game-card">
+              <h3>Game 6</h3>
+              <div className="child-game-frame">
+                <iframe
+                  src="https://wordwall.net/embed/80823f93bcd24a80b718f43fabf81dc2?themeId=22&templateId=71&fontStackId=0"
+                  title="Wordwall Game 6"
+                  allowFullScreen
+                />
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        {/* MY PROGRESS */}
         <section className="child-section" id="progress">
           <h2>My Progress</h2>
 
@@ -588,6 +689,7 @@ function ChildDashboard() {
           </div>
         </section>
 
+        {/* MY REWARDS */}
         <section className="child-section" id="rewards">
           <h2>My Rewards</h2>
           <p>Look at everything you've achieved!</p>
@@ -629,6 +731,7 @@ function ChildDashboard() {
           </div>
         </section>
 
+        {/* MY PROFILE */}
         <section className="child-section" id="profile">
           <h2>My Profile</h2>
 
@@ -636,6 +739,7 @@ function ChildDashboard() {
             <h3>{child.name}</h3>
             <p>My Little Voices profile</p>
             <p>Age: {child.age}</p>
+
             <p>
               My therapist:{" "}
               {child.therapistId
@@ -644,10 +748,12 @@ function ChildDashboard() {
             </p>
           </div>
         </section>
+
       </main>
     </div>
   );
 }
 
 export default ChildDashboard;
+
 
