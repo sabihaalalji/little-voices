@@ -3516,22 +3516,424 @@ html {
   }
 }
 
-
-.theme-toggle {
-  position: fixed;
-  top: 18px;
-  right: 22px;
-  z-index: 10000;
-  padding: 11px 18px;
-  border: 1px solid #9270C5;
-  border-radius: 25px;
-  background: #FFFFFF;
-  color: #7955B1;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+html[data-theme="dark"] .auth-page {
+  background: #211B2B;
 }
+
+html[data-theme="dark"] .auth-card {
+  background: #30263C;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+html[data-theme="dark"] .auth-heading h1,
+html[data-theme="dark"] .form-group label {
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .auth-heading > p:last-child,
+html[data-theme="dark"] .auth-switch {
+  color: #D0BED9;
+}
+
+html[data-theme="dark"] .form-group input,
+html[data-theme="dark"] .form-group select,
+html[data-theme="dark"] .password-field {
+  background: #211B2B;
+  border-color: #665571;
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .password-field input {
+  background: transparent;
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .form-group input::placeholder {
+  color: #A998B5;
+}
+
+html[data-theme="dark"] .child-dashboard {
+  background: #211B2B;
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .child-sidebar {
+  background: #293B50;
+}
+
+html[data-theme="dark"] .sidebar-brand span,
+html[data-theme="dark"] .sidebar-bottom p {
+  color: #E4EFFA;
+}
+
+html[data-theme="dark"] .child-sidebar nav a {
+  color: #D0E5F5;
+}
+
+html[data-theme="dark"] .child-sidebar nav a:hover,
+html[data-theme="dark"] .child-sidebar nav a.active {
+  background: #3D5875;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .sidebar-bottom {
+  border-color: #49647E;
+}
+
+html[data-theme="dark"] .sidebar-bottom button {
+  background: #3D5875;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .child-section h2,
+html[data-theme="dark"] .child-greet h1,
+html[data-theme="dark"] .activity-card h3,
+html[data-theme="dark"] .buddy-character h3,
+html[data-theme="dark"] .buddy-practice h3,
+html[data-theme="dark"] .weekly-progress h3 {
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .child-section > p,
+html[data-theme="dark"] .child-greet p,
+html[data-theme="dark"] .activity-card p,
+html[data-theme="dark"] .buddy-character p,
+html[data-theme="dark"] .buddy-practice > p,
+html[data-theme="dark"] .practice-hint {
+  color: #D0BED9;
+}
+
+html[data-theme="dark"] .child-greet {
+  background: linear-gradient(120deg, #493247, #3E3152);
+}
+
+html[data-theme="dark"] .activity-card:nth-child(1) {
+  background: #493247;
+  border-color: #68465E;
+}
+
+html[data-theme="dark"] .activity-card:nth-child(2) {
+  background: #293B50;
+  border-color: #3D5875;
+}
+
+html[data-theme="dark"] .activity-card:nth-child(3) {
+  background: #3E3152;
+  border-color: #5A4774;
+}
+
+html[data-theme="dark"] .speech-buddy-card {
+  background: linear-gradient(120deg, #3E3152, #493247);
+  border-color: #66517B;
+}
+
+html[data-theme="dark"] .buddy-character {
+  background: #30263C;
+}
+
+html[data-theme="dark"] .target-word,
+html[data-theme="dark"] .practice-feedback,
+html[data-theme="dark"] .weekly-progress {
+  background: #30263C;
+  border-color: #665571;
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .progress-card:nth-child(1),
+html[data-theme="dark"] .progress-card:nth-child(2),
+html[data-theme="dark"] .progress-card:nth-child(3),
+html[data-theme="dark"] .badge-card,
+html[data-theme="dark"] .profile-card {
+  background: #30263C;
+  border-color: #665571;
+}
+
+html[data-theme="dark"] .progress-card h3,
+html[data-theme="dark"] .badge-card h3,
+html[data-theme="dark"] .profile-card h3 {
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .progress-card p,
+html[data-theme="dark"] .badge-card p,
+html[data-theme="dark"] .profile-card p {
+  color: #D0BED9;
+}
+
+html[data-theme="dark"] .rewards-card {
+  background: linear-gradient(120deg, #493247, #493B43);
+}
+
+html[data-theme="dark"] .rewards-card h3,
+html[data-theme="dark"] .rewards-card p {
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .parent-dashboard,
+html[data-theme="dark"] .parent-main {
+  background: #211B2B;
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .parent-sidebar {
+  background: #493247;
+}
+
+html[data-theme="dark"] .parent-nav a {
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .parent-nav a:hover,
+html[data-theme="dark"] .parent-nav a.active,
+html[data-theme="dark"] .parent-sidebar-bottom button {
+  background: #30263C;
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .parent-welcome {
+  background: #493247;
+  border-color: #68465E;
+}
+
+html[data-theme="dark"] .parent-welcome h1,
+html[data-theme="dark"] .parent-section h2,
+html[data-theme="dark"] .child-form-heading h3,
+html[data-theme="dark"] .child-form-card h3,
+html[data-theme="dark"] .children-empty h3,
+html[data-theme="dark"] .parent-progress-placeholder h3,
+html[data-theme="dark"] .child-profile-card h3,
+html[data-theme="dark"] .parent-progress-card-heading h3 {
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .parent-welcome p,
+html[data-theme="dark"] .parent-section > p,
+html[data-theme="dark"] .parent-section-heading p,
+html[data-theme="dark"] .child-form-heading p,
+html[data-theme="dark"] .child-form-card > p,
+html[data-theme="dark"] .children-empty p,
+html[data-theme="dark"] .parent-progress-placeholder p,
+html[data-theme="dark"] .child-profile-card > p,
+html[data-theme="dark"] .parent-progress-card-heading p {
+  color: #D0BED9;
+}
+
+html[data-theme="dark"] .children-empty,
+html[data-theme="dark"] .parent-progress-placeholder,
+html[data-theme="dark"] .child-form-card,
+html[data-theme="dark"] .child-profile-card,
+html[data-theme="dark"] .parent-progress-card {
+  background: #30263C;
+  border-color: #665571;
+}
+
+html[data-theme="dark"] .child-form-card label,
+html[data-theme="dark"] .therapist-select-label {
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .child-form-card input,
+html[data-theme="dark"] .child-form-card select,
+html[data-theme="dark"] .child-profile-card select {
+  background: #211B2B;
+  border-color: #665571;
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .child-therapist-info,
+html[data-theme="dark"] .parent-progress-stats > div {
+  background: #493247;
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .parent-progress-stats span {
+  color: #D0BED9;
+}
+
+html[data-theme="dark"] .parent-progress-age,
+html[data-theme="dark"] .child-profile-avatar,
+html[data-theme="dark"] .child-form-close {
+  background: #493247;
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .therapist-dashboard {
+  background: #211B2B;
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .therapist-sidebar {
+  background: #30263C;
+  border-color: #665571;
+}
+
+html[data-theme="dark"] .therapist-logo h2,
+html[data-theme="dark"] .therapist-header h1,
+html[data-theme="dark"] .therapist-section-heading h2,
+html[data-theme="dark"] .therapist-child-card h3,
+html[data-theme="dark"] .therapist-session-card h3,
+html[data-theme="dark"] .therapist-activity-card h3,
+html[data-theme="dark"] .activity-form h2,
+html[data-theme="dark"] .activity-form h3 {
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .therapist-logo p,
+html[data-theme="dark"] .therapist-header p,
+html[data-theme="dark"] .therapist-stat-card h3,
+html[data-theme="dark"] .therapist-section-heading p,
+html[data-theme="dark"] .therapist-child-card p,
+html[data-theme="dark"] .therapist-child-card span,
+html[data-theme="dark"] .therapist-session-card p,
+html[data-theme="dark"] .therapist-activity-card p {
+  color: #D0BED9;
+}
+
+html[data-theme="dark"] .therapist-nav-links li a {
+  color: #D0BED9;
+}
+
+html[data-theme="dark"] .therapist-nav-links li a:hover,
+html[data-theme="dark"] .therapist-nav-links li:first-child a {
+  background: #493B5C;
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .therapist-stat-card,
+html[data-theme="dark"] .therapist-child-card,
+html[data-theme="dark"] .therapist-session-card,
+html[data-theme="dark"] .therapist-activity-card,
+html[data-theme="dark"] .activity-form,
+html[data-theme="dark"] .therapist-assessments,
+html[data-theme="dark"] .therapist-assessment-card,
+html[data-theme="dark"] .therapist-progress-chart {
+  background: #30263C;
+  border-color: #665571;
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .therapist-stat-card span,
+html[data-theme="dark"] .therapist-session-time span,
+html[data-theme="dark"] .therapist-assessment-card span,
+html[data-theme="dark"] .therapist-assessment-card p {
+  color: #D0BED9;
+}
+
+html[data-theme="dark"] .activity-status,
+html[data-theme="dark"] .assessment-score {
+  background: #493B5C;
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .activity-form label {
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .activity-form input:not([type="checkbox"]),
+html[data-theme="dark"] .activity-form textarea,
+html[data-theme="dark"] .activity-form select {
+  background: #211B2B;
+  border-color: #665571;
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .admin-dashboard,
+html[data-theme="dark"] .admin-dashboard .admin-main {
+  background: #211B2B;
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .admin-sidebar {
+  background: #30263C;
+}
+
+html[data-theme="dark"] .admin-sidebar h2,
+html[data-theme="dark"] .admin-main header h1,
+html[data-theme="dark"] .admin-main section > h2,
+html[data-theme="dark"] .therapist-application h3 {
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .admin-sidebar > p,
+html[data-theme="dark"] .admin-sidebar nav a,
+html[data-theme="dark"] .admin-main header p,
+html[data-theme="dark"] .therapist-application p {
+  color: #D0BED9;
+}
+
+html[data-theme="dark"] .admin-main header,
+html[data-theme="dark"] .admin-main section {
+  background: #30263C !important;
+  border-color: #665571;
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .therapist-application {
+  background: #211B2B;
+  border-color: #665571;
+}
+
+html[data-theme="dark"] .admin-sidebar nav a:hover,
+html[data-theme="dark"] .admin-sidebar nav a:focus-visible {
+  background: #493B5C;
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .admin-main .auth-error {
+  background: #493247;
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .child-game-card {
+  background: #30263C;
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .child-game-frame {
+  background: #211B2B;
+}
+
+html[data-theme="dark"] .dashboard-sidebar--pink {
+  background: #493247;
+}
+
+html[data-theme="dark"] .dashboard-sidebar--lavender {
+  background: #3E3152;
+}
+
+html[data-theme="dark"] .dashboard-sidebar--blue {
+  background: #293B50;
+}
+
+html[data-theme="dark"] .dashboard-sidebar--green {
+  background: #293D32;
+}
+
+html[data-theme="dark"] .dashboard-sidebar-nav a:hover,
+html[data-theme="dark"] .dashboard-sidebar-nav a.active,
+html[data-theme="dark"] .dashboard-sidebar-bottom button {
+  background: #30263C;
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .nav-buttons .theme-toggle {
+  position: static;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  html[data-theme="dark"] .nav-menu {
+    background: #30263C;
+  }
+
+  .nav-buttons .theme-toggle {
+    width: fit-content;
+  }
+}
+
+
+
 
 
 

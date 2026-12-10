@@ -253,12 +253,15 @@ const navigate = useNavigate();
               `${message} Your score was calculated but could not be saved. Please try again later.`
             );
           }
+       
         } catch (error) {
-          console.error("Pronunciation assessment error:", error);
-          setFeedback(
-            "Buddy couldn't assess that recording. Please try again!"
-          );
-        } finally {
+  console.error("Pronunciation assessment error:", error);
+
+  setFeedback(
+    `Assessment error: ${error?.message || "Unknown error"}`
+  );
+}
+finally {
           setIsScoring(false);
         }
       };
@@ -398,7 +401,7 @@ const navigate = useNavigate();
 
       <main className="child-main">
 
-        {/* DASHBOARD INTRO */}
+        
         <section className="child-intro" id="dashboard">
           <div className="child-greet">
             <h1>Hello, {child.name}!</h1>
@@ -416,7 +419,7 @@ const navigate = useNavigate();
           </div>
         </section>
 
-        {/* MY ACTIVITIES */}
+    
         <section className="child-section" id="activities">
           <h2>My Activities</h2>
           <p>Let's complete your fun activities!</p>
@@ -465,7 +468,7 @@ const navigate = useNavigate();
           )}
         </section>
 
-        {/* SPEECH BUDDY */}
+        
         <section className="child-section" id="speech-practice">
           <div className="speech-heading">
             <div>
@@ -580,7 +583,7 @@ const navigate = useNavigate();
           </div>
         </section>
 
-        {/* PLAY & LEARN */}
+       
         <section className="child-section" id="games">
           <div className="child-section-heading">
             <h2>Play & Learn 🎮</h2>
@@ -658,7 +661,7 @@ const navigate = useNavigate();
           </div>
         </section>
 
-        {/* MY PROGRESS */}
+      
         <section className="child-section" id="progress">
           <h2>My Progress</h2>
 
@@ -688,7 +691,7 @@ const navigate = useNavigate();
           </div>
         </section>
 
-        {/* MY REWARDS */}
+     
         <section className="child-section" id="rewards">
           <h2>My Rewards</h2>
           <p>Look at everything you've achieved!</p>
@@ -730,7 +733,7 @@ const navigate = useNavigate();
           </div>
         </section>
 
-        {/* MY PROFILE */}
+       
         <section className="child-section" id="profile">
           <h2>My Profile</h2>
 
