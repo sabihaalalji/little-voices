@@ -3,6 +3,18 @@ import DashboardSidebar from "../components/DashboardSidebar";
 import mascot from "../assets/mascot.jpg";
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import {
+  Mic,
+  Gamepad2,
+  TrendingUp,
+  Star,
+  Trophy,
+  BookOpen,
+  Target,
+  CheckCircle,
+  Sparkles,
+  Clock
+} from "lucide-react";
 
 import {
   doc,
@@ -436,52 +448,264 @@ function ChildDashboard({ section = "overview" }) {
 
       <main className="child-main">
 
-        {section === "overview" && (
-          <>
-            <section className="child-intro" id="dashboard">
-              <div className="child-greet">
-                <h1>Hello, {child.name}!</h1>
-                <p>Ready for today's adventure?</p>
+      {section === "overview" && (
+  <div className="child-overview">
+
+   
+    <section className="overview-welcome">
+      <div className="overview-welcome-text">
+        <span className="overview-eyebrow">MY LITTLE SPACE</span>
+        <h1>Hello, {child.name}!</h1>
+        <p>
+          Welcome back! Ready to practise, play and learn
+          something new today?
+        </p>
+
+        <button
+          className="overview-primary-button"
+          onClick={() => navigate(`${basePath}/activities`)}
+        >
+          Explore My Activities
+        </button>
+      </div>
+
+      <div className="overview-welcome-stats">
+        <div className="overview-stat">
+          <Star size={23} />
+          <div>
+            <strong>{stars}</strong>
+            <span>Stars earned</span>
+          </div>
+        </div>
+
+        <div className="overview-stat">
+          <CheckCircle size={23} />
+          <div>
+            <strong>{completedCount}</strong>
+            <span>Completed</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* Main feature cards */}
+    <section className="overview-section">
+      <div className="overview-heading">
+        <div>
+          <h2>What would you like to do?</h2>
+          <p>Choose a space to explore.</p>
+        </div>
+      </div>
+
+      <div className="overview-feature-grid">
+
+        <button
+          className="overview-feature-card feature-speech"
+          onClick={() => navigate(`${basePath}/speech-practice`)}
+        >
+          <span className="overview-icon">
+            <Mic size={27} />
+          </span>
+          <span className="overview-feature-title">
+            Speech Practice
+          </span>
+          <span className="overview-feature-description">
+            Practise your words with Buddy.
+          </span>
+        </button>
+
+        <button
+          className="overview-feature-card feature-games"
+          onClick={() => navigate(`${basePath}/games`)}
+        >
+          <span className="overview-icon">
+            <Gamepad2 size={27} />
+          </span>
+          <span className="overview-feature-title">
+            Play and Learn
+          </span>
+          <span className="overview-feature-description">
+            Learn through fun games and activities.
+          </span>
+        </button>
+
+        <button
+          className="overview-feature-card feature-progress"
+          onClick={() => navigate(`${basePath}/progress`)}
+        >
+          <span className="overview-icon">
+            <TrendingUp size={27} />
+          </span>
+          <span className="overview-feature-title">
+            My Progress
+          </span>
+          <span className="overview-feature-description">
+            See how far you have come.
+          </span>
+        </button>
+
+      </div>
+    </section>
+
+
+    <section className="overview-buddy">
+      <div className="overview-buddy-image">
+        <img src={mascot} alt="Buddy, your speech practice friend" />
+      </div>
+
+      <div className="overview-buddy-content">
+        <span className="overview-eyebrow">YOUR PRACTICE FRIEND</span>
+        <h2>Meet Buddy!</h2>
+        <p>
+          Buddy is here to help you practise new words.
+          Listen, speak and keep learning at your own pace.
+        </p>
+
+        <button
+          className="overview-secondary-button"
+          onClick={() => navigate(`${basePath}/speech-practice`)}
+        >
+          Practise with Buddy
+        </button>
+      </div>
+    </section>
+
+   
+    <section className="overview-section">
+      <div className="overview-heading overview-heading-row">
+        <div>
+          <h2>My Activities</h2>
+          <p>Your therapist's activities are waiting for you.</p>
+        </div>
+
+        <button
+          className="overview-text-button"
+          onClick={() => navigate(`${basePath}/activities`)}
+        >
+          See All Activities
+        </button>
+      </div>
+
+      {activities.length === 0 ? (
+        <div className="overview-empty">
+          <BookOpen size={30} />
+          <h3>No activities yet</h3>
+          <p>
+            Your therapist has not assigned an activity yet.
+            Check back soon!
+          </p>
+        </div>
+      ) : (
+        <div className="overview-activity-list">
+          {activities.slice(0, 2).map((activity) => (
+            <div
+              className="overview-activity-card"
+              key={activity.id}
+            >
+              <div className="overview-activity-icon">
+                <BookOpen size={23} />
               </div>
 
-              <div className="child-streak">
-                <h2>{completedCount}</h2>
-                <p>Activities completed</p>
+              <div className="overview-activity-info">
+                <h3>{activity.title}</h3>
+                <p>
+                  {activity.description || "Ready for you to practise."}
+                </p>
               </div>
 
-              <div className="child-goal">
-                <h2>{child.dailyGoal || 10} min</h2>
-                <p>Daily Goal</p>
-              </div>
-            </section>
+              <span
+                className={`overview-activity-status ${
+                  activity.status === "completed"
+                    ? "status-completed"
+                    : "status-pending"
+                }`}
+              >
+                {activity.status === "completed"
+                  ? "Completed"
+                  : "To do"}
+              </span>
 
-            <section className="child-section">
-              <h2>Welcome to Your Little Space!</h2>
-              <p>
-                Explore your activities, practise with Buddy and
-                celebrate every little achievement!
-              </p>
+              <button
+                className="overview-activity-button"
+                onClick={() => startActivity(activity)}
+              >
+                {activity.status === "completed"
+                  ? "Practise Again"
+                  : "Start"}
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
 
-              <div className="progress-cards">
-                <div className="progress-card">
-                  <h3>{activities.length}</h3>
-                  <p>Total Activities</p>
-                </div>
+    <div className="overview-bottom-grid">
 
-                <div className="progress-card">
-                  <h3>{completedCount}</h3>
-                  <p>Completed</p>
-                </div>
+      <section className="overview-rewards-card">
+        <div className="overview-rewards-icon">
+          <Trophy size={30} />
+        </div>
 
-                <div className="progress-card">
-                  <h3>{stars}</h3>
-                  <p>Stars Earned</p>
-                </div>
-              </div>
-            </section>
-          </>
-        )}
+        <div>
+          <span className="overview-eyebrow">MY REWARDS</span>
+          <h2>{stars} Stars</h2>
+          <p>
+            You earn 5 stars every time you complete an activity.
+            Keep practising to earn more!
+          </p>
 
+          <button
+            className="overview-text-button"
+            onClick={() => navigate(`${basePath}/rewards`)}
+          >
+            View My Rewards
+          </button>
+        </div>
+      </section>
+
+      <section className="overview-progress-card">
+        <div className="overview-progress-heading">
+          <div>
+            <span className="overview-eyebrow">MY JOURNEY</span>
+            <h2>Progress Snapshot</h2>
+          </div>
+          <Target size={27} />
+        </div>
+
+        <div className="overview-progress-row">
+          <span>Activities completed</span>
+          <strong>{completedCount} / {activities.length}</strong>
+        </div>
+
+        <div className="overview-progress-track">
+          <div
+            className="overview-progress-fill"
+            style={{
+              width: `${
+                activities.length > 0
+                  ? (completedCount / activities.length) * 100
+                  : 0
+              }%`
+            }}
+          />
+        </div>
+
+        <div className="overview-progress-footer">
+          <Clock size={16} />
+          <span>{pendingCount} activities left to complete</span>
+        </div>
+
+        <button
+          className="overview-text-button"
+          onClick={() => navigate(`${basePath}/progress`)}
+        >
+          View My Progress
+        </button>
+      </section>
+
+    </div>
+  </div>
+)}
         {section === "activities" && (
           <section className="child-section" id="activities">
             <h2>My Activities</h2>
