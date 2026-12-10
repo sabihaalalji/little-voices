@@ -642,23 +642,34 @@ function ChildDashboard({ section = "overview" }) {
     <div className="overview-bottom-grid">
 
       <section className="overview-rewards-card">
-        <div className="overview-rewards-icon">
-          <Trophy size={30} />
+        <div className="overview-rewards-art" aria-hidden="true">
+          <div className="overview-rewards-orbit">
+            <Trophy size={43} strokeWidth={1.8} />
+          </div>
+          <Star className="reward-star reward-star-one" size={22} fill="currentColor" />
+          <Star className="reward-star reward-star-two" size={16} fill="currentColor" />
+          <Sparkles className="reward-sparkle reward-sparkle-one" size={21} />
+          <Sparkles className="reward-sparkle reward-sparkle-two" size={15} />
         </div>
 
-        <div>
+        <div className="overview-rewards-content">
           <span className="overview-eyebrow">MY REWARDS</span>
-          <h2>{stars} Stars</h2>
+          <h2>{stars} Stars collected!</h2>
           <p>
-            You earn 5 stars every time you complete an activity.
-            Keep practising to earn more!
+            Every completed activity earns you 5 stars.
+            Keep learning and watch your collection grow!
           </p>
+
+          <div className="overview-star-pills">
+            <span><Star size={14} fill="currentColor" /> {completedCount} activities</span>
+            <span><Trophy size={14} /> Keep it up!</span>
+          </div>
 
           <button
             className="overview-text-button"
             onClick={() => navigate(`${basePath}/rewards`)}
           >
-            View My Rewards
+            Explore My Rewards
           </button>
         </div>
       </section>
@@ -667,32 +678,55 @@ function ChildDashboard({ section = "overview" }) {
         <div className="overview-progress-heading">
           <div>
             <span className="overview-eyebrow">MY JOURNEY</span>
-            <h2>Progress Snapshot</h2>
+            <h2>Look how far I've come!</h2>
+            <p>Every little step is a big achievement.</p>
           </div>
-          <Target size={27} />
+          <div className="overview-progress-target" aria-hidden="true">
+            <Target size={25} />
+          </div>
         </div>
 
-        <div className="overview-progress-row">
-          <span>Activities completed</span>
-          <strong>{completedCount} / {activities.length}</strong>
-        </div>
+        <div className="overview-progress-visual">
+          <div className="overview-progress-ring">
+            <svg viewBox="0 0 100 100" role="img" aria-label={`${activities.length > 0 ? Math.round((completedCount / activities.length) * 100) : 0}% of activities completed`}>
+              <circle className="progress-ring-track" cx="50" cy="50" r="42" />
+              <circle
+                className="progress-ring-value"
+                cx="50"
+                cy="50"
+                r="42"
+                strokeDasharray={2 * Math.PI * 42}
+                strokeDashoffset={2 * Math.PI * 42 * (1 - (activities.length > 0 ? completedCount / activities.length : 0))}
+              />
+            </svg>
+            <div className="overview-progress-ring-label">
+              <strong>{activities.length > 0 ? Math.round((completedCount / activities.length) * 100) : 0}%</strong>
+              <span>complete</span>
+            </div>
+          </div>
 
-        <div className="overview-progress-track">
-          <div
-            className="overview-progress-fill"
-            style={{
-              width: `${
-                activities.length > 0
-                  ? (completedCount / activities.length) * 100
-                  : 0
-              }%`
-            }}
-          />
-        </div>
-
-        <div className="overview-progress-footer">
-          <Clock size={16} />
-          <span>{pendingCount} activities left to complete</span>
+          <div className="overview-progress-details">
+            <div className="overview-progress-row">
+              <span>Activities completed</span>
+              <strong>{completedCount} / {activities.length}</strong>
+            </div>
+            <div className="overview-progress-track">
+              <div
+                className="overview-progress-fill"
+                style={{
+                  width: `${
+                    activities.length > 0
+                      ? (completedCount / activities.length) * 100
+                      : 0
+                  }%`
+                }}
+              />
+            </div>
+            <div className="overview-progress-footer">
+              <Clock size={16} />
+              <span>{pendingCount} activities left to complete</span>
+            </div>
+          </div>
         </div>
 
         <button
