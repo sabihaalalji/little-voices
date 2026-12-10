@@ -93,6 +93,18 @@ function App() {
             </ProtectedRoute>
           }
         />
+       
+<Route
+  path="/child-dashboard/:childId/sing-along"
+  element={
+    <ProtectedRoute
+      allowedRoles={["parent"]}
+      requireChildOwnership
+    >
+      <ChildDashboard section="sing-along" />
+    </ProtectedRoute>
+  }
+/>
 
         <Route
           path="/child-dashboard/:childId/progress"

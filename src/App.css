@@ -6135,7 +6135,154 @@ html[data-theme="dark"] .profile-avatar {
     padding: 20px;
   }
 }
+.sing-along-heading {
+  margin-bottom: 28px;
+}
 
+.sing-along-heading > span {
+  color: #B17CA7;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.sing-along-heading h2 {
+  color: #70446F;
+  margin: 10px 0;
+}
+
+.sing-along-heading p {
+  color: #987A9B;
+  font-size: 14px;
+}
+
+.sing-song-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 320px));
+  gap: 20px;
+}
+
+.sing-song-card {
+  padding: 24px;
+  background: #FFF0F6;
+  border: 1px solid #F5D9E7;
+  border-radius: 22px;
+}
+
+.sing-song-art {
+  height: 130px;
+  display: grid;
+  place-items: center;
+  background: #FCE1ED;
+  border-radius: 16px;
+  font-size: 65px;
+}
+
+.sing-song-card h3 {
+  color: #70446F;
+  margin: 18px 0 8px;
+}
+
+.sing-song-card p {
+  color: #987A9B;
+  font-size: 13px;
+}
+
+.sing-song-card audio {
+  width: 100%;
+  margin-top: 12px;
+}
+
+html[data-theme="dark"] .sing-song-card {
+  background: #30263C;
+  border-color: #665571;
+}
+
+html[data-theme="dark"] .sing-song-card h3 {
+  color: #F5D5E5;
+}
+
+html[data-theme="dark"] .sing-song-card p {
+  color: #D0BED9;
+}
+
+html[data-theme="dark"] .sing-song-art {
+  background: #493247;
+}
+.sing-along-heading {
+  margin-bottom: 30px;
+}
+
+.sing-along-heading span {
+  color: #9270c5;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.sing-along-heading h2 {
+  margin: 10px 0;
+  font-size: 30px;
+  color: #40345b;
+}
+
+.sing-along-heading p {
+  color: #777;
+}
+
+.sing-song-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.sing-song-card {
+  background: #fff;
+  border: 1px solid #eee5f7;
+  border-radius: 20px;
+  padding: 22px;
+  text-align: center;
+}
+
+.sing-song-art {
+  width: 90px;
+  height: 90px;
+  margin: 0 auto 15px;
+  border-radius: 22px;
+  background: #f4edff;
+  display: grid;
+  place-items: center;
+  font-size: 42px;
+}
+
+.sing-song-card h3 {
+  color: #40345b;
+  margin-bottom: 18px;
+}
+
+.sing-song-card audio {
+  width: 100%;
+}
+
+html[data-theme="dark"] .sing-song-card {
+  background: #242039;
+  border-color: #40365c;
+}
+
+html[data-theme="dark"] .sing-song-card h3,
+html[data-theme="dark"] .sing-along-heading h2 {
+  color: #f5efff;
+}
+
+html[data-theme="dark"] .sing-along-heading p {
+  color: #c5bdd5;
+}
+
+@media (max-width: 650px) {
+  .sing-song-grid {
+    grid-template-columns: 1fr;
+  }
+}
 
 
 
