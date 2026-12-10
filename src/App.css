@@ -2950,7 +2950,7 @@ html {
   opacity: 0.8;
 }
 
-/* Parent theme */
+
 .dashboard-sidebar--pink {
   background: #F8DCE8;
 }
@@ -2965,7 +2965,7 @@ html {
   color: #9C536B;
 }
 
-/* Therapist theme */
+
 .dashboard-sidebar--lavender {
   background: #E9E2F8;
 }
@@ -2980,7 +2980,7 @@ html {
   color: #7659A6;
 }
 
-/* Child theme */
+
 .dashboard-sidebar--blue {
   background: #DCEEFF;
 }
@@ -3086,7 +3086,7 @@ html {
   background: #FCEBED;
 }
 
-/* Child Profile Form */
+
 
 .child-form-card {
   width: 100%;
@@ -3208,7 +3208,7 @@ html {
   cursor: not-allowed;
 }
 
-/* Empty State */
+
 
 .children-empty,
 .parent-progress-placeholder {
@@ -3240,7 +3240,7 @@ html {
   line-height: 1.7;
 }
 
-/* Child Profile Cards */
+
 
 .children-grid {
   display: grid;
@@ -3352,7 +3352,7 @@ html {
   cursor: not-allowed;
 }
 
-/* Progress Cards */
+
 
 .parent-progress-list {
   display: flex;
@@ -4031,7 +4031,7 @@ html[data-theme="dark"] .nav-buttons .theme-toggle {
   font-size: 12px;
 }
 
-/* General sections */
+
 
 .overview-section {
   margin-top: 45px;

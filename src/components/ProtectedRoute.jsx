@@ -44,7 +44,7 @@ function ProtectedRoute({
       }
 
       try {
-        // First check whether this is an admin account.
+       
         const adminSnapshot = await getDoc(
           doc(db, "admins", user.uid)
         );
@@ -58,7 +58,7 @@ function ProtectedRoute({
         ) {
           role = "admin";
         } else {
-          // Otherwise, read the normal user profile.
+         
           const userSnapshot = await getDoc(
             doc(db, "users", user.uid)
           );
@@ -93,7 +93,7 @@ function ProtectedRoute({
           return;
         }
 
-        // Check whether this role can access the requested page.
+       
         if (!allowedRoleKey.split(",").includes(role)) {
           if (isMounted) {
             setAccess({
@@ -106,8 +106,6 @@ function ProtectedRoute({
           return;
         }
 
-        // Child Space is only available to the parent
-        // who owns the selected child profile.
         if (requireChildOwnership) {
           if (!childId) {
             if (isMounted) {
