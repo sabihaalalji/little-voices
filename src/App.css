@@ -6284,7 +6284,32 @@ html[data-theme="dark"] .sing-along-heading p {
   }
 }
 
+.sing-song-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 26px;
+  background: #9270c5;
+  color: #fff;
+  border: none;
+  border-radius: 30px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 12px;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 10px rgba(146, 112, 197, 0.2);
+}
 
+.sing-song-button:hover {
+  background: #7856ad;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(146, 112, 197, 0.3);
+}
+
+.sing-song-button:active {
+  transform: translateY(0);
+}
 
 
 
