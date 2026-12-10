@@ -1,7 +1,6 @@
 
 import logo from "../assets/little-voices-logo.png";
-import { useState } from "react";
-
+import { NavLink } from "react-router-dom";
 
 function DashboardSidebar({
   links,
@@ -10,10 +9,6 @@ function DashboardSidebar({
   buttonLabel = "Logout",
   onButtonClick
 }) {
-  const [activeLink, setActiveLink] = useState(
-    links[0]?.href || ""
-  );
-
   return (
     <aside className={`dashboard-sidebar dashboard-sidebar--${theme}`}>
       <div>
@@ -21,40 +16,29 @@ function DashboardSidebar({
           <img src={logo} alt="Little Voices logo" />
         </div>
 
-       <nav className="dashboard-sidebar-nav">
-  {links.map((link) => (
-    <a
-      key={link.href}
-      href={link.href}
-      className={activeLink === link.href ? "active" : ""}
-      onClick={(event) => {
-        event.preventDefault();
-        setActiveLink(link.href);
-
-        const section = document.getElementById(
-          link.href.substring(1)
-        );
-
-        section?.scrollIntoView({
-          behavior: "smooth"
-        });
-      }}
-    >
-      {link.label}
-    </a>
-  ))}
-</nav>
+        <nav className="dashboard-sidebar-nav">
+          {links.map((link) => (
+            <NavLink
+              key={link.href}
+              to={link.href}
+              end={link.end}
+              className={({ isActive }) =>
+                isActive ? "active" : ""
+              }
+            >
+              {link.label}
+            </NavLink>
+          ))}
+        </nav>
       </div>
 
-     <div className="dashboard-sidebar-bottom">
+      <div className="dashboard-sidebar-bottom">
+        {bottomText && <p>{bottomText}</p>}
 
-
-  {bottomText && <p>{bottomText}</p>}
-
-  <button onClick={onButtonClick}>
-    {buttonLabel}
-  </button>
-</div>
+        <button onClick={onButtonClick}>
+          {buttonLabel}
+        </button>
+      </div>
     </aside>
   );
 }

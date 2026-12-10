@@ -52,11 +52,25 @@ async function convertAudioToSamples(audioBlob) {
   }
 }
 
-function ChildDashboard() {
+function ChildDashboard({ section = "overview" }) {
+  const { childId } = useParams();
+  const navigate = useNavigate();
+
+  const storageKey = `littleVoicesActivity_${childId}`;
+
   const [feedback, setFeedback] = useState("I'm ready to listen!");
   const [child, setChild] = useState(null);
   const [activities, setActivities] = useState([]);
-  const [selectedActivity, setSelectedActivity] = useState(null);
+
+  const [selectedActivity, setSelectedActivity] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem(storageKey);
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [completingActivity, setCompletingActivity] = useState(false);
@@ -68,9 +82,6 @@ function ChildDashboard() {
 
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
-
-  const { childId } = useParams();
-const navigate = useNavigate();
 
   useEffect(() => {
     const fetchChildData = async () => {
@@ -103,6 +114,27 @@ const navigate = useNavigate();
         }));
 
         setActivities(activitiesList);
+
+        const savedActivity = sessionStorage.getItem(storageKey);
+
+        if (savedActivity) {
+          try {
+            const parsedActivity = JSON.parse(savedActivity);
+            const matchingActivity = activitiesList.find(
+              (activity) => activity.id === parsedActivity.id
+            );
+
+            if (matchingActivity) {
+              setSelectedActivity(matchingActivity);
+              sessionStorage.setItem(
+                storageKey,
+                JSON.stringify(matchingActivity)
+              );
+            }
+          } catch {
+            sessionStorage.removeItem(storageKey);
+          }
+        }
       } catch (error) {
         console.error("Error fetching child data:", error);
         setError("Unable to load your dashboard. Please try again.");
@@ -115,9 +147,7 @@ const navigate = useNavigate();
       fetchChildData();
     } else {
       setLoading(false);
-      setError(
-        "No child profile was selected. Please enter through the Parent Dashboard."
-      );
+      setError("No child profile was selected.");
     }
   }, [childId]);
 
@@ -131,6 +161,18 @@ const navigate = useNavigate();
 
   const activeTargetWord =
     selectedActivity?.targetWords?.[0] || "Apple";
+
+  const basePath = `/child-dashboard/${childId}`;
+
+  const navigationLinks = [
+    { label: "My Dashboard", href: basePath, end: true },
+    { label: "My Activities", href: `${basePath}/activities` },
+    { label: "Speech Practice", href: `${basePath}/speech-practice` },
+    { label: "Play & Learn", href: `${basePath}/games` },
+    { label: "My Progress", href: `${basePath}/progress` },
+    { label: "My Rewards", href: `${basePath}/rewards` },
+    { label: "My Profile", href: `${basePath}/profile` }
+  ];
 
   const speakWord = () => {
     const speech = new SpeechSynthesisUtterance(activeTargetWord);
@@ -152,9 +194,7 @@ const navigate = useNavigate();
       return;
     }
 
-    if (isScoring) {
-      return;
-    }
+    if (isScoring) return;
 
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
       setFeedback("Your browser does not support microphone recording.");
@@ -206,18 +246,18 @@ const navigate = useNavigate();
             throw new Error(result.error);
           }
 
-          const pronunciationScore = Math.round(result.prob * 100);
+          const score = Math.round(result.prob * 100);
 
-          if (!Number.isFinite(pronunciationScore)) {
+          if (!Number.isFinite(score)) {
             throw new Error("Pronunciada returned an invalid score.");
           }
 
-          setPronunciationScore(pronunciationScore);
+          setPronunciationScore(score);
 
           const message =
-            pronunciationScore >= 70
-              ? `Great practice! Your pronunciation score is ${pronunciationScore} percent!`
-              : `Good try! Your pronunciation score is ${pronunciationScore} percent. Let's practise ${activeTargetWord} again!`;
+            score >= 70
+              ? `Great practice! Your pronunciation score is ${score} percent!`
+              : `Good try! Your pronunciation score is ${score} percent. Let's practise ${activeTargetWord} again!`;
 
           setFeedback(message);
           speakFeedback(message);
@@ -238,30 +278,23 @@ const navigate = useNavigate();
               therapistId: child.therapistId || null,
               activityId: selectedActivity?.id || null,
               targetWord: activeTargetWord,
-              score: pronunciationScore,
+              score,
               createdAt: serverTimestamp()
             });
-
-            console.log("Pronunciation assessment saved successfully.");
           } catch (saveError) {
-            console.error(
-              "Error saving pronunciation assessment:",
-              saveError
-            );
+            console.error("Error saving pronunciation assessment:", saveError);
 
             setFeedback(
-              `${message} Your score was calculated but could not be saved. Please try again later.`
+              `${message} Your score was calculated but could not be saved.`
             );
           }
-       
         } catch (error) {
-  console.error("Pronunciation assessment error:", error);
+          console.error("Pronunciation assessment error:", error);
 
-  setFeedback(
-    `Assessment error: ${error?.message || "Unknown error"}`
-  );
-}
-finally {
+          setFeedback(
+            `Assessment error: ${error?.message || "Unknown error"}`
+          );
+        } finally {
           setIsScoring(false);
         }
       };
@@ -274,6 +307,7 @@ finally {
       );
     } catch (error) {
       console.error("Microphone error:", error);
+
       setFeedback(
         "Please allow microphone access so Buddy can hear you."
       );
@@ -282,14 +316,18 @@ finally {
 
   const startActivity = (activity) => {
     setSelectedActivity(activity);
+
+    sessionStorage.setItem(
+      storageKey,
+      JSON.stringify(activity)
+    );
+
     setFeedback("I'm ready to help you practise!");
     setPronunciationScore(null);
     setCompletionMessage("");
     setShowCelebration(false);
 
-    document.getElementById("speech-practice")?.scrollIntoView({
-      behavior: "smooth"
-    });
+    navigate(`${basePath}/speech-practice`);
   };
 
   const completeActivity = async () => {
@@ -337,6 +375,11 @@ finally {
 
       setSelectedActivity(updatedActivity);
 
+      sessionStorage.setItem(
+        storageKey,
+        JSON.stringify(updatedActivity)
+      );
+
       setCompletionMessage(
         "Amazing work! You completed your activity and earned 5 stars!"
       );
@@ -348,6 +391,7 @@ finally {
       );
     } catch (error) {
       console.error("Error completing activity:", error);
+
       setCompletionMessage(
         "We couldn't save your progress. Please try again."
       );
@@ -382,18 +426,9 @@ finally {
 
   return (
     <div className="child-dashboard">
-
       <DashboardSidebar
         theme="blue"
-        links={[
-          { label: "My Dashboard", href: "#dashboard" },
-          { label: "My Activities", href: "#activities" },
-          { label: "Speech Practice", href: "#speech-practice" },
-          { label: "Play & Learn", href: "#games" },
-          { label: "My Progress", href: "#progress" },
-          { label: "My Rewards", href: "#rewards" },
-          { label: "My Profile", href: "#profile" }
-        ]}
+        links={navigationLinks}
         bottomText={child.name}
         buttonLabel="Exit My Space"
         onButtonClick={() => navigate("/parent-dashboard")}
@@ -401,355 +436,398 @@ finally {
 
       <main className="child-main">
 
-        
-        <section className="child-intro" id="dashboard">
-          <div className="child-greet">
-            <h1>Hello, {child.name}!</h1>
-            <p>Ready for today's adventure?</p>
-          </div>
+        {section === "overview" && (
+          <>
+            <section className="child-intro" id="dashboard">
+              <div className="child-greet">
+                <h1>Hello, {child.name}!</h1>
+                <p>Ready for today's adventure?</p>
+              </div>
 
-          <div className="child-streak">
-            <h2>{completedCount}</h2>
-            <p>Activities completed</p>
-          </div>
+              <div className="child-streak">
+                <h2>{completedCount}</h2>
+                <p>Activities completed</p>
+              </div>
 
-          <div className="child-goal">
-            <h2>{child.dailyGoal || 10} min</h2>
-            <p>Daily Goal</p>
-          </div>
-        </section>
+              <div className="child-goal">
+                <h2>{child.dailyGoal || 10} min</h2>
+                <p>Daily Goal</p>
+              </div>
+            </section>
 
-    
-        <section className="child-section" id="activities">
-          <h2>My Activities</h2>
-          <p>Let's complete your fun activities!</p>
-
-          {activities.length === 0 ? (
-            <div className="activity-card">
-              <h3>No activities yet!</h3>
+            <section className="child-section">
+              <h2>Welcome to Your Little Space!</h2>
               <p>
-                Your therapist hasn't assigned an activity yet.
-                Check back soon!
+                Explore your activities, practise with Buddy and
+                celebrate every little achievement!
               </p>
-            </div>
-          ) : (
-            <div className="activity-list">
-              {activities.map((activity) => (
-                <div className="activity-card" key={activity.id}>
-                  <h3>{activity.title}</h3>
-                  <p>{activity.description}</p>
 
-                  <p>
-                    <strong>Activity:</strong>{" "}
-                    {activity.type.replaceAll("-", " ")}
-                  </p>
+              <div className="progress-cards">
+                <div className="progress-card">
+                  <h3>{activities.length}</h3>
+                  <p>Total Activities</p>
+                </div>
 
-                  {activity.targetWords?.length > 0 && (
+                <div className="progress-card">
+                  <h3>{completedCount}</h3>
+                  <p>Completed</p>
+                </div>
+
+                <div className="progress-card">
+                  <h3>{stars}</h3>
+                  <p>Stars Earned</p>
+                </div>
+              </div>
+            </section>
+          </>
+        )}
+
+        {section === "activities" && (
+          <section className="child-section" id="activities">
+            <h2>My Activities</h2>
+            <p>Let's complete your fun activities!</p>
+
+            {activities.length === 0 ? (
+              <div className="activity-card">
+                <h3>No activities yet!</h3>
+                <p>
+                  Your therapist hasn't assigned an activity yet.
+                  Check back soon!
+                </p>
+              </div>
+            ) : (
+              <div className="activity-list">
+                {activities.map((activity) => (
+                  <div className="activity-card" key={activity.id}>
+                    <h3>{activity.title}</h3>
+                    <p>{activity.description}</p>
+
                     <p>
-                      <strong>Words to practise:</strong>{" "}
-                      {activity.targetWords.join(", ")}
+                      <strong>Activity:</strong>{" "}
+                      {(activity.type || "").replaceAll("-", " ")}
                     </p>
-                  )}
 
-                  <span>
-                    {activity.status === "completed"
-                      ? "Completed"
-                      : "Ready to practise"}
-                  </span>
+                    {activity.targetWords?.length > 0 && (
+                      <p>
+                        <strong>Words to practise:</strong>{" "}
+                        {activity.targetWords.join(", ")}
+                      </p>
+                    )}
 
-                  {activity.status !== "completed" && (
-                    <button onClick={() => startActivity(activity)}>
-                      Start Activity
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+                    <span>
+                      {activity.status === "completed"
+                        ? "Completed"
+                        : "Ready to practise"}
+                    </span>
 
-        
-        <section className="child-section" id="speech-practice">
-          <div className="speech-heading">
-            <div>
-              <h2>Speech Buddy AI</h2>
-              <p>Your personal speech practice companion!</p>
-            </div>
-
-            <span className="ai-label">SPEECH PRACTICE</span>
-          </div>
-
-          <div className="speech-buddy-card">
-            <div className="buddy-character">
-              <img src={mascot} alt="Little Voices Speech Buddy" />
-              <h3>Meet Buddy!</h3>
-              <p>
-                I'm here to help you practise new words.
-                Let's learn together!
-              </p>
-              <span className="buddy-status">Your practice friend</span>
-            </div>
-
-            <div className="buddy-practice">
-              <span className="practice-label">
-                {selectedActivity
-                  ? "YOUR ASSIGNED PRACTICE"
-                  : "TODAY'S PRACTICE"}
-              </span>
-
-              <h3>
-                {selectedActivity
-                  ? selectedActivity.title
-                  : "Let's say this word!"}
-              </h3>
-
-              <div className="target-word">
-                {activeTargetWord}
-              </div>
-
-              <p>
-                Listen carefully, then try saying the word out loud.
-              </p>
-
-              <div className="buddy-buttons">
-                <button onClick={speakWord}>
-                  Hear Example
-                </button>
-
-                <button
-                  onClick={startListening}
-                  disabled={isScoring}
-                >
-                  {isRecording
-                    ? "Stop Recording"
-                    : isScoring
-                      ? "Assessing..."
-                      : "Start Speaking"}
-                </button>
-              </div>
-
-              <div className="practice-feedback">
-                {feedback}
-              </div>
-
-              {pronunciationScore !== null && (
-                <div className="pronunciation-score">
-                  <h3>Your Pronunciation Score</h3>
-                  <p>{pronunciationScore}%</p>
-                </div>
-              )}
-
-              {selectedActivity && (
-                <div
-                  className={`complete-activity ${
-                    showCelebration ? "celebrate" : ""
-                  }`}
-                >
-                  {showCelebration && (
-                    <div
-                      className="celebration-stars"
-                      aria-hidden="true"
+                    <button
+                      onClick={() => startActivity(activity)}
                     >
-                      {Array.from({ length: 16 }).map((_, index) => (
-                        <span key={index}>★</span>
-                      ))}
-                    </div>
-                  )}
+                      {activity.status === "completed"
+                        ? "Practise Again"
+                        : "Start Activity"}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
 
-                  <button
-                    onClick={completeActivity}
-                    disabled={
-                      completingActivity ||
-                      selectedActivity.status === "completed"
-                    }
-                  >
-                    {completingActivity
-                      ? "Saving your progress..."
-                      : selectedActivity.status === "completed"
-                        ? "Completed! ⭐"
-                        : "Complete Activity"}
+        {section === "speech-practice" && (
+          <section className="child-section" id="speech-practice">
+            <div className="speech-heading">
+              <div>
+                <h2>Speech Buddy AI</h2>
+                <p>Your personal speech practice companion!</p>
+              </div>
+
+              <span className="ai-label">SPEECH PRACTICE</span>
+            </div>
+
+            <div className="speech-buddy-card">
+              <div className="buddy-character">
+                <img src={mascot} alt="Little Voices Speech Buddy" />
+                <h3>Meet Buddy!</h3>
+                <p>
+                  I'm here to help you practise new words.
+                  Let's learn together!
+                </p>
+                <span className="buddy-status">
+                  Your practice friend
+                </span>
+              </div>
+
+              <div className="buddy-practice">
+                <span className="practice-label">
+                  {selectedActivity
+                    ? "YOUR ASSIGNED PRACTICE"
+                    : "TODAY'S PRACTICE"}
+                </span>
+
+                <h3>
+                  {selectedActivity
+                    ? selectedActivity.title
+                    : "Let's say this word!"}
+                </h3>
+
+                <div className="target-word">
+                  {activeTargetWord}
+                </div>
+
+                <p>
+                  Listen carefully, then try saying the word out loud.
+                </p>
+
+                <div className="buddy-buttons">
+                  <button onClick={speakWord}>
+                    Hear Example
                   </button>
 
-                  {completionMessage && (
-                    <p>{completionMessage}</p>
-                  )}
+                  <button
+                    onClick={startListening}
+                    disabled={isScoring}
+                  >
+                    {isRecording
+                      ? "Stop Recording"
+                      : isScoring
+                        ? "Assessing..."
+                        : "Start Speaking"}
+                  </button>
                 </div>
-              )}
 
-              <div className="practice-hint">
-                Every little try is a big achievement!
+                <div className="practice-feedback">
+                  {feedback}
+                </div>
+
+                {pronunciationScore !== null && (
+                  <div className="pronunciation-score">
+                    <h3>Your Pronunciation Score</h3>
+                    <p>{pronunciationScore}%</p>
+                  </div>
+                )}
+
+                {selectedActivity && (
+                  <div
+                    className={`complete-activity ${
+                      showCelebration ? "celebrate" : ""
+                    }`}
+                  >
+                    {showCelebration && (
+                      <div
+                        className="celebration-stars"
+                        aria-hidden="true"
+                      >
+                        {Array.from({ length: 16 }).map((_, index) => (
+                          <span key={index}>★</span>
+                        ))}
+                      </div>
+                    )}
+
+                    <button
+                      onClick={completeActivity}
+                      disabled={
+                        completingActivity ||
+                        selectedActivity.status === "completed"
+                      }
+                    >
+                      {completingActivity
+                        ? "Saving your progress..."
+                        : selectedActivity.status === "completed"
+                          ? "Completed! ⭐"
+                          : "Complete Activity"}
+                    </button>
+
+                    {completionMessage && (
+                      <p>{completionMessage}</p>
+                    )}
+                  </div>
+                )}
+
+                {!selectedActivity && (
+                  <p>
+                    Choose an activity from My Activities to practise
+                    your assigned words with Buddy.
+                  </p>
+                )}
+
+                <div className="practice-hint">
+                  Every little try is a big achievement!
+                </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
-       
-        <section className="child-section" id="games">
-          <div className="child-section-heading">
-            <h2>Play & Learn 🎮</h2>
-            <p>Choose a game and have fun practising!</p>
-          </div>
+        {section === "games" && (
+          <section className="child-section" id="games">
+            <div className="child-section-heading">
+              <h2>Play & Learn 🎮</h2>
+              <p>Choose a game and have fun practising!</p>
+            </div>
 
-          <div className="child-games-grid">
+            <div className="child-games-grid">
+              <div className="child-game-card">
+                <h3>Word Matching</h3>
+                <div className="child-game-frame">
+                  <iframe
+                    src="https://wordwall.net/embed/5017e4fd222b413eaed96a583be928bf?themeId=1&templateId=46&fontStackId=0"
+                    title="Word Matching"
+                    allowFullScreen
+                  />
+                </div>
+              </div>
 
-            <div className="child-game-card">
-              <h3>Word Matching</h3>
-              <div className="child-game-frame">
-                <iframe
-                  src="https://wordwall.net/embed/5017e4fd222b413eaed96a583be928bf?themeId=1&templateId=46&fontStackId=0"
-                  title="Word Matching"
-                  allowFullScreen
-                />
+              <div className="child-game-card">
+                <h3>Game 2</h3>
+                <div className="child-game-frame">
+                  <iframe
+                    src="https://wordwall.net/embed/63646abc7dcd490f869370dce5cc052a?themeId=1&templateId=3&fontStackId=0"
+                    title="Wordwall Game 2"
+                    allowFullScreen
+                  />
+                </div>
+              </div>
+
+              <div className="child-game-card">
+                <h3>Game 3</h3>
+                <div className="child-game-frame">
+                  <iframe
+                    src="https://wordwall.net/embed/77c5b572f8694a4581af01bfe3c88a47?themeId=1&templateId=5&fontStackId=0"
+                    title="Wordwall Game 3"
+                    allowFullScreen
+                  />
+                </div>
+              </div>
+
+              <div className="child-game-card">
+                <h3>Game 4</h3>
+                <div className="child-game-frame">
+                  <iframe
+                    src="https://wordwall.net/embed/3329f369ec134459b0385145fa6def1c?themeId=21&templateId=69&fontStackId=0"
+                    title="Wordwall Game 4"
+                    allowFullScreen
+                  />
+                </div>
+              </div>
+
+              <div className="child-game-card">
+                <h3>Game 5</h3>
+                <div className="child-game-frame">
+                  <iframe
+                    src="https://wordwall.net/embed/fd723eff58d546c89813a845597a3411?themeId=1&templateId=8&fontStackId=0"
+                    title="Wordwall Game 5"
+                    allowFullScreen
+                  />
+                </div>
+              </div>
+
+              <div className="child-game-card">
+                <h3>Game 6</h3>
+                <div className="child-game-frame">
+                  <iframe
+                    src="https://wordwall.net/embed/80823f93bcd24a80b718f43fabf81dc2?themeId=22&templateId=71&fontStackId=0"
+                    title="Wordwall Game 6"
+                    allowFullScreen
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {section === "progress" && (
+          <section className="child-section" id="progress">
+            <h2>My Progress</h2>
+
+            <div className="progress-cards">
+              <div className="progress-card">
+                <h3>{completedCount}</h3>
+                <p>Activities Completed</p>
+              </div>
+
+              <div className="progress-card">
+                <h3>{pendingCount}</h3>
+                <p>Activities Remaining</p>
+              </div>
+
+              <div className="progress-card">
+                <h3>{activities.length}</h3>
+                <p>Total Activities</p>
               </div>
             </div>
 
-            <div className="child-game-card">
-              <h3>Game 2</h3>
-              <div className="child-game-frame">
-                <iframe
-                  src="https://wordwall.net/embed/63646abc7dcd490f869370dce5cc052a?themeId=1&templateId=3&fontStackId=0"
-                  title="Wordwall Game 2"
-                  allowFullScreen
-                />
-              </div>
-            </div>
-
-            <div className="child-game-card">
-              <h3>Game 3</h3>
-              <div className="child-game-frame">
-                <iframe
-                  src="https://wordwall.net/embed/77c5b572f8694a4581af01bfe3c88a47?themeId=1&templateId=5&fontStackId=0"
-                  title="Wordwall Game 3"
-                  allowFullScreen
-                />
-              </div>
-            </div>
-
-            <div className="child-game-card">
-              <h3>Game 4</h3>
-              <div className="child-game-frame">
-                <iframe
-                  src="https://wordwall.net/embed/3329f369ec134459b0385145fa6def1c?themeId=21&templateId=69&fontStackId=0"
-                  title="Wordwall Game 4"
-                  allowFullScreen
-                />
-              </div>
-            </div>
-
-            <div className="child-game-card">
-              <h3>Game 5</h3>
-              <div className="child-game-frame">
-                <iframe
-                  src="https://wordwall.net/embed/fd723eff58d546c89813a845597a3411?themeId=1&templateId=8&fontStackId=0"
-                  title="Wordwall Game 5"
-                  allowFullScreen
-                />
-              </div>
-            </div>
-
-            <div className="child-game-card">
-              <h3>Game 6</h3>
-              <div className="child-game-frame">
-                <iframe
-                  src="https://wordwall.net/embed/80823f93bcd24a80b718f43fabf81dc2?themeId=22&templateId=71&fontStackId=0"
-                  title="Wordwall Game 6"
-                  allowFullScreen
-                />
-              </div>
-            </div>
-
-          </div>
-        </section>
-
-      
-        <section className="child-section" id="progress">
-          <h2>My Progress</h2>
-
-          <div className="progress-cards">
-            <div className="progress-card">
-              <h3>{completedCount}</h3>
-              <p>Activities Completed</p>
-            </div>
-
-            <div className="progress-card">
-              <h3>{pendingCount}</h3>
-              <p>Activities Remaining</p>
-            </div>
-
-            <div className="progress-card">
-              <h3>{activities.length}</h3>
-              <p>Total Activities</p>
-            </div>
-          </div>
-
-          <div className="weekly-progress">
-            <h3>My Progress</h3>
-            <p>
-              You've completed {completedCount} out of{" "}
-              {activities.length} assigned activities!
-            </p>
-          </div>
-        </section>
-
-     
-        <section className="child-section" id="rewards">
-          <h2>My Rewards</h2>
-          <p>Look at everything you've achieved!</p>
-
-          <div className="rewards-card">
-            <h3>{stars} Stars ⭐</h3>
-            <p>
-              You earn 5 stars every time you complete an activity!
-            </p>
-          </div>
-
-          <div className="badges">
-            <div className="badge-card">
-              <h3>Word Explorer</h3>
+            <div className="weekly-progress">
+              <h3>My Progress</h3>
               <p>
-                {completedCount >= 1
-                  ? "You've earned this badge!"
-                  : "Complete your first activity to unlock!"}
+                You've completed {completedCount} out of{" "}
+                {activities.length} assigned activities!
+              </p>
+            </div>
+          </section>
+        )}
+
+        {section === "rewards" && (
+          <section className="child-section" id="rewards">
+            <h2>My Rewards</h2>
+            <p>Look at everything you've achieved!</p>
+
+            <div className="rewards-card">
+              <h3>{stars} Stars ⭐</h3>
+              <p>
+                You earn 5 stars every time you complete an activity!
               </p>
             </div>
 
-            <div className="badge-card">
-              <h3>Brave Voice</h3>
+            <div className="badges">
+              <div className="badge-card">
+                <h3>Word Explorer</h3>
+                <p>
+                  {completedCount >= 1
+                    ? "You've earned this badge!"
+                    : "Complete your first activity to unlock!"}
+                </p>
+              </div>
+
+              <div className="badge-card">
+                <h3>Brave Voice</h3>
+                <p>
+                  {completedCount >= 3
+                    ? "You've earned this badge!"
+                    : "Complete 3 activities to unlock!"}
+                </p>
+              </div>
+
+              <div className="badge-card">
+                <h3>Practice Star</h3>
+                <p>
+                  {completedCount >= 5
+                    ? "You've earned this badge!"
+                    : "Complete 5 activities to unlock!"}
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {section === "profile" && (
+          <section className="child-section" id="profile">
+            <h2>My Profile</h2>
+
+            <div className="profile-card">
+              <h3>{child.name}</h3>
+              <p>My Little Voices profile</p>
+              <p>Age: {child.age}</p>
+
               <p>
-                {completedCount >= 3
-                  ? "You've earned this badge!"
-                  : "Complete 3 activities to unlock!"}
+                My therapist:{" "}
+                {child.therapistId
+                  ? "My therapist is connected!"
+                  : "Not assigned yet"}
               </p>
             </div>
-
-            <div className="badge-card">
-              <h3>Practice Star</h3>
-              <p>
-                {completedCount >= 5
-                  ? "You've earned this badge!"
-                  : "Complete 5 activities to unlock!"}
-              </p>
-            </div>
-          </div>
-        </section>
-
-       
-        <section className="child-section" id="profile">
-          <h2>My Profile</h2>
-
-          <div className="profile-card">
-            <h3>{child.name}</h3>
-            <p>My Little Voices profile</p>
-            <p>Age: {child.age}</p>
-
-            <p>
-              My therapist:{" "}
-              {child.therapistId
-                ? "My therapist is connected!"
-                : "Not assigned yet"}
-            </p>
-          </div>
-        </section>
+          </section>
+        )}
 
       </main>
     </div>
@@ -757,5 +835,3 @@ finally {
 }
 
 export default ChildDashboard;
-
-

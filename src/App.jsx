@@ -53,7 +53,79 @@ function App() {
               allowedRoles={["parent"]}
               requireChildOwnership
             >
-              <ChildDashboard />
+              <ChildDashboard section="overview" />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/child-dashboard/:childId/activities"
+          element={
+            <ProtectedRoute
+              allowedRoles={["parent"]}
+              requireChildOwnership
+            >
+              <ChildDashboard section="activities" />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/child-dashboard/:childId/speech-practice"
+          element={
+            <ProtectedRoute
+              allowedRoles={["parent"]}
+              requireChildOwnership
+            >
+              <ChildDashboard section="speech-practice" />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/child-dashboard/:childId/games"
+          element={
+            <ProtectedRoute
+              allowedRoles={["parent"]}
+              requireChildOwnership
+            >
+              <ChildDashboard section="games" />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/child-dashboard/:childId/progress"
+          element={
+            <ProtectedRoute
+              allowedRoles={["parent"]}
+              requireChildOwnership
+            >
+              <ChildDashboard section="progress" />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/child-dashboard/:childId/rewards"
+          element={
+            <ProtectedRoute
+              allowedRoles={["parent"]}
+              requireChildOwnership
+            >
+              <ChildDashboard section="rewards" />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/child-dashboard/:childId/profile"
+          element={
+            <ProtectedRoute
+              allowedRoles={["parent"]}
+              requireChildOwnership
+            >
+              <ChildDashboard section="profile" />
             </ProtectedRoute>
           }
         />
