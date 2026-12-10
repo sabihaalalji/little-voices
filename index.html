@@ -11,7 +11,7 @@
   <body>
     <div id="root"></div>
 
-    <script src="/pronunciada/pronunciada.js"></script>
+    <script src="%BASE_URL%pronunciada/pronunciada.js"></script>
 
     <script>
       window.pronunciadaReady = new Promise((resolve, reject) => {
@@ -20,7 +20,7 @@
       });
 
       var Module = {
-        locateFile: (path) => "/pronunciada/" + path,
+       locateFile: (path) => "%BASE_URL%pronunciada/" + path,
         onRuntimeInitialized: () => {
           window.resolvePronunciada();
         },
@@ -30,7 +30,7 @@
       };
     </script>
 
-    <script src="/pronunciada/pronunciada-wasm-main.js"></script>
+    <script src="%BASE_URL%pronunciada/pronunciada-wasm-main.js"></script>
 
     <script type="module" src="/src/main.jsx"></script>
   </body>

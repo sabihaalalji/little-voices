@@ -12,8 +12,10 @@ import {
   BookOpen,
   Target,
   CheckCircle,
-  Sparkles,
-  Clock
+    Sparkles,
+  Clock,
+  User,
+  Heart
 } from "lucide-react";
 
 import {
@@ -740,57 +742,102 @@ function ChildDashboard({ section = "overview" }) {
     </div>
   </div>
 )}
-        {section === "activities" && (
-          <section className="child-section" id="activities">
-            <h2>My Activities</h2>
-            <p>Let's complete your fun activities!</p>
+       {section === "activities" && (
+  <section className="child-section activities-page" id="activities">
+    <div className="activities-header">
+      <span>LET'S LEARN TOGETHER</span>
+      <h1>My Activities</h1>
+      <p>Let's complete your fun activities!</p>
+    </div>
 
-            {activities.length === 0 ? (
-              <div className="activity-card">
-                <h3>No activities yet!</h3>
-                <p>
-                  Your therapist hasn't assigned an activity yet.
-                  Check back soon!
-                </p>
-              </div>
-            ) : (
-              <div className="activity-list">
-                {activities.map((activity) => (
-                  <div className="activity-card" key={activity.id}>
-                    <h3>{activity.title}</h3>
-                    <p>{activity.description}</p>
+    <div className="activities-count">
+      <div>
+        <BookOpen size={24} />
+        <span>
+          <strong>{activities.length}</strong>
+          Total activities
+        </span>
+      </div>
 
-                    <p>
-                      <strong>Activity:</strong>{" "}
-                      {(activity.type || "").replaceAll("-", " ")}
-                    </p>
+      <div>
+        <CheckCircle size={24} />
+        <span>
+          <strong>{completedCount}</strong>
+          Completed
+        </span>
+      </div>
 
-                    {activity.targetWords?.length > 0 && (
-                      <p>
-                        <strong>Words to practise:</strong>{" "}
-                        {activity.targetWords.join(", ")}
-                      </p>
-                    )}
+      <div>
+        <Star size={24} />
+        <span>
+          <strong>{stars}</strong>
+          Stars earned
+        </span>
+      </div>
+    </div>
 
-                    <span>
-                      {activity.status === "completed"
-                        ? "Completed"
-                        : "Ready to practise"}
-                    </span>
+    <div className="activities-heading">
+      <h2>Ready for some fun?</h2>
+      <p>Your therapist has picked these activities for you.</p>
+    </div>
 
-                    <button
-                      onClick={() => startActivity(activity)}
-                    >
-                      {activity.status === "completed"
-                        ? "Practise Again"
-                        : "Start Activity"}
-                    </button>
-                  </div>
-                ))}
+    {activities.length === 0 ? (
+      <div className="activities-empty">
+        <BookOpen size={38} />
+        <h3>No activities yet!</h3>
+        <p>
+          Your therapist hasn't assigned an activity yet.
+          Check back soon!
+        </p>
+      </div>
+    ) : (
+      <div className="activities-grid">
+        {activities.map((activity) => (
+          <div className="my-activity-card" key={activity.id}>
+            <div className="my-activity-icon">
+              <BookOpen size={25} />
+            </div>
+
+            <span className={`my-activity-status ${
+              activity.status === "completed"
+                ? "completed"
+                : "pending"
+            }`}>
+              {activity.status === "completed"
+                ? "Completed"
+                : "Ready to practise"}
+            </span>
+
+            <h3>{activity.title}</h3>
+
+            <p>
+              {activity.description || "Let's practise something new!"}
+            </p>
+
+            {activity.type && (
+              <span className="my-activity-type">
+                {activity.type.replaceAll("-", " ")}
+              </span>
+            )}
+
+            {activity.targetWords?.length > 0 && (
+              <div className="my-activity-words">
+                <strong>Words to practise</strong>
+                <p>{activity.targetWords.join(" · ")}</p>
               </div>
             )}
-          </section>
-        )}
+
+            <button onClick={() => startActivity(activity)}>
+              {activity.status === "completed"
+                ? "Practise Again"
+                : "Start Activity"}
+            </button>
+          </div>
+        ))}
+      </div>
+    )}
+  </section>
+)}
 
         {section === "speech-practice" && (
           <section className="child-section" id="speech-practice">
@@ -994,102 +1041,187 @@ function ChildDashboard({ section = "overview" }) {
           </section>
         )}
 
-        {section === "progress" && (
-          <section className="child-section" id="progress">
-            <h2>My Progress</h2>
-
-            <div className="progress-cards">
-              <div className="progress-card">
-                <h3>{completedCount}</h3>
-                <p>Activities Completed</p>
-              </div>
-
-              <div className="progress-card">
-                <h3>{pendingCount}</h3>
-                <p>Activities Remaining</p>
-              </div>
-
-              <div className="progress-card">
-                <h3>{activities.length}</h3>
-                <p>Total Activities</p>
-              </div>
-            </div>
-
-            <div className="weekly-progress">
-              <h3>My Progress</h3>
-              <p>
-                You've completed {completedCount} out of{" "}
-                {activities.length} assigned activities!
-              </p>
-            </div>
-          </section>
-        )}
-
-        {section === "rewards" && (
-          <section className="child-section" id="rewards">
-            <h2>My Rewards</h2>
-            <p>Look at everything you've achieved!</p>
-
-            <div className="rewards-card">
-              <h3>{stars} Stars ⭐</h3>
-              <p>
-                You earn 5 stars every time you complete an activity!
-              </p>
-            </div>
-
-            <div className="badges">
-              <div className="badge-card">
-                <h3>Word Explorer</h3>
-                <p>
-                  {completedCount >= 1
-                    ? "You've earned this badge!"
-                    : "Complete your first activity to unlock!"}
-                </p>
-              </div>
-
-              <div className="badge-card">
-                <h3>Brave Voice</h3>
-                <p>
-                  {completedCount >= 3
-                    ? "You've earned this badge!"
-                    : "Complete 3 activities to unlock!"}
-                </p>
-              </div>
-
-              <div className="badge-card">
-                <h3>Practice Star</h3>
-                <p>
-                  {completedCount >= 5
-                    ? "You've earned this badge!"
-                    : "Complete 5 activities to unlock!"}
-                </p>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {section === "profile" && (
-          <section className="child-section" id="profile">
-            <h2>My Profile</h2>
-
-            <div className="profile-card">
-              <h3>{child.name}</h3>
-              <p>My Little Voices profile</p>
-              <p>Age: {child.age}</p>
-
-              <p>
-                My therapist:{" "}
-                {child.therapistId
-                  ? "My therapist is connected!"
-                  : "Not assigned yet"}
-              </p>
-            </div>
-          </section>
-        )}
-
-      </main>
+       
+{section === "progress" && (
+  <section className="child-section child-progress" id="progress">
+    <div className="child-page-heading">
+      <span>MY LITTLE JOURNEY</span>
+      <h2>My Progress</h2>
+      <p>Look at all the wonderful things you've been working on!</p>
     </div>
-  );
+
+    <div className="progress-cards">
+      <div className="progress-card completed-card">
+        <span>🌟</span>
+        <h3>{completedCount}</h3>
+        <p>Activities Completed</p>
+      </div>
+
+      <div className="progress-card remaining-card">
+        <span>📚</span>
+        <h3>{pendingCount}</h3>
+        <p>Activities Remaining</p>
+      </div>
+
+      <div className="progress-card total-card">
+        <span>🎯</span>
+        <h3>{activities.length}</h3>
+        <p>Total Activities</p>
+      </div>
+    </div>
+
+    <div className="weekly-progress">
+      <span>MY ACHIEVEMENTS</span>
+      <h3>You're doing great, {child.name}!</h3>
+      <p>
+        You've completed {completedCount} out of {activities.length} assigned activities.
+        Keep practising and celebrating every little step!
+      </p>
+      <div className="progress-summary">
+        <strong>{activities.length > 0
+          ? Math.round((completedCount / activities.length) * 100)
+          : 0}%</strong>
+        <span>of your activities completed</span>
+      </div>
+    </div>
+  </section>
+)}
+
+       {section === "rewards" && (
+  <section className="child-section" id="rewards">
+    <h2>My Rewards</h2>
+    <p>Look at everything you've achieved!</p>
+
+    <div className="rewards-card">
+      <h3>{stars} Stars ⭐</h3>
+      <p>
+        You earn 5 stars every time you complete an activity!
+      </p>
+    </div>
+
+    <div className="badges">
+      <div className={`badge-card ${completedCount >= 1 ? "earned" : "locked"}`}>
+        <div className="badge-icon word-badge">
+          <BookOpen size={34} />
+        </div>
+        <span className="badge-status">
+          {completedCount >= 1 ? "✓ Earned" : "🔒 Locked"}
+        </span>
+        <h3>Word Explorer</h3>
+        <p>Complete your first activity and explore new words!</p>
+        <div className="badge-progress">
+          <div>
+            <span>Progress</span>
+            <strong>{Math.min(completedCount, 1)}/1</strong>
+          </div>
+          <div className="badge-progress-track">
+            <span style={{ width: `${Math.min(completedCount, 1) * 100}%` }} />
+          </div>
+        </div>
+      </div>
+
+      <div className={`badge-card ${completedCount >= 3 ? "earned" : "locked"}`}>
+        <div className="badge-icon voice-badge">
+          <Mic size={34} />
+        </div>
+        <span className="badge-status">
+          {completedCount >= 3 ? "✓ Earned" : "🔒 Locked"}
+        </span>
+        <h3>Brave Voice</h3>
+        <p>Complete 3 activities and keep practising your voice!</p>
+        <div className="badge-progress">
+          <div>
+            <span>Progress</span>
+            <strong>{Math.min(completedCount, 3)}/3</strong>
+          </div>
+          <div className="badge-progress-track">
+            <span style={{ width: `${Math.min(completedCount / 3, 1) * 100}%` }} />
+          </div>
+        </div>
+      </div>
+
+      <div className={`badge-card ${completedCount >= 5 ? "earned" : "locked"}`}>
+        <div className="badge-icon star-badge">
+          <Star size={34} />
+        </div>
+        <span className="badge-status">
+          {completedCount >= 5 ? "✓ Earned" : "🔒 Locked"}
+        </span>
+        <h3>Practice Star</h3>
+        <p>Complete 5 activities and become a practice star!</p>
+        <div className="badge-progress">
+          <div>
+            <span>Progress</span>
+            <strong>{Math.min(completedCount, 5)}/5</strong>
+          </div>
+          <div className="badge-progress-track">
+            <span style={{ width: `${Math.min(completedCount / 5, 1) * 100}%` }} />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+        
+{section === "profile" && (
+  <section className="child-section child-profile" id="profile">
+    <div className="child-page-heading">
+      <span>MY LITTLE SPACE</span>
+      <h2>My Profile</h2>
+      <p>Here's a little bit about you!</p>
+    </div>
+
+    <div className="profile-card">
+      <div className="profile-header">
+        <div className="profile-avatar">
+          {child.name?.charAt(0).toUpperCase()}
+        </div>
+        <div>
+          <h3>{child.name}</h3>
+          <p>Little Voices Member</p>
+        </div>
+        <span className="profile-status">My Space</span>
+      </div>
+
+      <div className="profile-details">
+        <div className="profile-detail">
+          <User size={24} />
+          <div>
+            <small>My Age</small>
+            <strong>{child.age ? `${child.age} years old` : "Not added yet"}</strong>
+          </div>
+        </div>
+
+        <div className="profile-detail">
+          <Star size={24} />
+          <div>
+            <small>My Stars</small>
+            <strong>{stars} Stars</strong>
+          </div>
+        </div>
+
+        <div className="profile-detail">
+          <BookOpen size={24} />
+          <div>
+            <small>Activities Completed</small>
+            <strong>{completedCount}</strong>
+          </div>
+        </div>
+
+        <div className="profile-detail">
+          <Heart size={24} />
+          <div>
+            <small>My Therapist</small>
+            <strong>{child.therapistId ? "Connected!" : "Not assigned yet"}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+</main>
+</div>
+);
 }
 
 export default ChildDashboard;

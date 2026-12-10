@@ -175,11 +175,13 @@ function createTarget(word) {
   };
 }
 
-async function loadBytes(url) {
+async function loadBytes(path) {
+  const url = `${import.meta.env.BASE_URL}pronunciada/${path}`;
+
   const response = await fetch(url);
 
   if (!response.ok) {
-    throw new Error(`Could not load ${url}`);
+    throw new Error(`Could not load ${url}: ${response.status}`);
   }
 
   return new Uint8Array(await response.arrayBuffer());
@@ -204,9 +206,9 @@ export async function initializePronunciada() {
     }
 
     const [model, bundle] = await Promise.all([
-      loadBytes("/pronunciada/models/model.onnx"),
-      loadBytes("/pronunciada/models/pronunciada-en.bin")
-    ]);
+  loadBytes("models/model.onnx"),
+  loadBytes("models/pronunciada-en.bin")
+]);
 
     scorer = window.createPronunciationScorer(
       window.Module,
